@@ -1,0 +1,13 @@
+schema_version = "1.0.0"
+
+id = "fiber_studio"
+version = "0.5.0"
+name = "Fiber Studio"
+tagline = "Hair card textures: lashes, brows and hair from recipes"
+maintainer = "Edson Gutierrez"
+type = "add-on"
+
+blender_version_min = "5.1.0"
+
+license = ["SPDX:MIT"]
+tags = ["Bake", "Material", "Mesh", "Paint"]

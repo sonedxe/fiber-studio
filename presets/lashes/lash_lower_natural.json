@@ -1,0 +1,153 @@
+{
+  "schema": "fiber_studio.recipe/1",
+  "id": "lash_lower_natural",
+  "kind": "lash_lower",
+  "label": "Lower · Natural",
+  "description": "Short, sparse lower strip: fine strands, longer toward the centre of the arch, soft fan.",
+  "seed": 4404,
+  "cell": {
+    "aspect": 2.0,
+    "height": 512
+  },
+  "bake": {
+    "supersample": 2,
+    "bleed_h": 0.035,
+    "cutout": [
+      0.1,
+      0.5
+    ]
+  },
+  "shape": {
+    "count": 48,
+    "x_start": 0.02,
+    "x_end": 0.86,
+    "density": [
+      [
+        0.0,
+        0.7
+      ],
+      [
+        0.25,
+        1.0
+      ],
+      [
+        0.6,
+        0.95
+      ],
+      [
+        0.85,
+        0.85
+      ],
+      [
+        1.0,
+        0.7
+      ]
+    ],
+    "root_y": 0.045,
+    "root_line": [
+      [
+        0.0,
+        0.006
+      ],
+      [
+        0.55,
+        0.0
+      ],
+      [
+        1.0,
+        -0.01
+      ]
+    ],
+    "root_jitter_y": 0.008,
+    "length": 0.66,
+    "length_profile": [
+      [
+        0.0,
+        0.28
+      ],
+      [
+        0.15,
+        0.52
+      ],
+      [
+        0.42,
+        0.85
+      ],
+      [
+        0.6,
+        1.0
+      ],
+      [
+        0.8,
+        0.88
+      ],
+      [
+        1.0,
+        0.62
+      ]
+    ],
+    "length_random": 0.22,
+    "lean_profile": [
+      [
+        0.0,
+        -5.0
+      ],
+      [
+        0.4,
+        5.0
+      ],
+      [
+        0.72,
+        15.0
+      ],
+      [
+        1.0,
+        27.0
+      ]
+    ],
+    "lean_jitter_deg": 8.0,
+    "curl_deg": 15.0,
+    "curl_profile": [
+      [
+        0.0,
+        0.8
+      ],
+      [
+        0.5,
+        1.0
+      ],
+      [
+        1.0,
+        1.05
+      ]
+    ],
+    "curl_pow": 1.6,
+    "curl_random": 0.3,
+    "wave_amp": 0.004,
+    "wave_cycles": 0.6,
+    "clump_size": 2,
+    "clump_strength": 0.16,
+    "clump_pow": 2.0,
+    "root_thickness": 0.0125,
+    "tip_ratio": 0.2,
+    "taper_pow": 1.5,
+    "thickness_random": 0.2,
+    "root_fade": 0.07,
+    "tip_fade": 0.03,
+    "opacity": 1.0,
+    "depth_spread": 0.24,
+    "depth_slope": 0.04,
+    "strays": 8,
+    "stray_length": 0.32,
+    "stray_thickness": 0.6,
+    "stray_jitter_deg": 15.0,
+    "points": 24
+  },
+  "color": {
+    "root": "#1b130f",
+    "tip": "#3c2a1f",
+    "t_pow": 1.1,
+    "value_variation": 0.2,
+    "hue_variation": 0.05
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "schema": "fiber_studio.atlas/1",
+  "name": "hair_atlas_2k",
+  "mode": "hair",
+  "label": "Hair · 2K Atlas",
+  "description": "Four 512×2048 columns: straight lock, wavy lock, loose wisps and baby hairs. Roots at the bottom, tips at the top.",
+  "resolution": [
+    2048,
+    2048
+  ],
+  "cells": [
+    {
+      "recipe": "hair_lock_straight",
+      "rect_px": [
+        0,
+        0,
+        512,
+        2048
+      ],
+      "note": "straight lock"
+    },
+    {
+      "recipe": "hair_lock_wavy",
+      "rect_px": [
+        512,
+        0,
+        512,
+        2048
+      ],
+      "note": "wavy lock"
+    },
+    {
+      "recipe": "hair_wisps",
+      "rect_px": [
+        1024,
+        0,
+        512,
+        2048
+      ],
+      "note": "wisps"
+    },
+    {
+      "recipe": "hair_baby",
+      "rect_px": [
+        1536,
+        0,
+        512,
+        2048
+      ],
+      "note": "baby hairs"
+    }
+  ]
+}

@@ -1,0 +1,165 @@
+{
+  "schema": "fiber_studio.recipe/1",
+  "id": "lash_upper_wispy",
+  "kind": "lash_upper",
+  "label": "Upper · Soft / wispy",
+  "description": "Lower density, finer separated strands, light curl and a few stray hairs for an airy natural look.",
+  "seed": 3303,
+  "cell": {
+    "aspect": 4.0,
+    "height": 512
+  },
+  "bake": {
+    "supersample": 2,
+    "bleed_h": 0.035,
+    "cutout": [
+      0.1,
+      0.5
+    ]
+  },
+  "shape": {
+    "count": 98,
+    "x_start": 0.02,
+    "x_end": 0.875,
+    "density": [
+      [
+        0.0,
+        0.7
+      ],
+      [
+        0.25,
+        0.95
+      ],
+      [
+        0.6,
+        1.0
+      ],
+      [
+        0.88,
+        0.95
+      ],
+      [
+        1.0,
+        0.8
+      ]
+    ],
+    "root_y": 0.036,
+    "root_line": [
+      [
+        0.0,
+        0.008
+      ],
+      [
+        0.5,
+        0.0
+      ],
+      [
+        1.0,
+        -0.008
+      ]
+    ],
+    "root_jitter_y": 0.007,
+    "length": 0.8,
+    "length_profile": [
+      [
+        0.0,
+        0.32
+      ],
+      [
+        0.12,
+        0.52
+      ],
+      [
+        0.32,
+        0.78
+      ],
+      [
+        0.56,
+        0.95
+      ],
+      [
+        0.7,
+        1.0
+      ],
+      [
+        0.85,
+        0.9
+      ],
+      [
+        0.95,
+        0.78
+      ],
+      [
+        1.0,
+        0.66
+      ]
+    ],
+    "length_random": 0.24,
+    "lean_profile": [
+      [
+        0.0,
+        -8.0
+      ],
+      [
+        0.3,
+        3.0
+      ],
+      [
+        0.6,
+        11.0
+      ],
+      [
+        0.85,
+        20.0
+      ],
+      [
+        1.0,
+        30.0
+      ]
+    ],
+    "lean_jitter_deg": 8.0,
+    "curl_deg": 21.0,
+    "curl_profile": [
+      [
+        0.0,
+        0.82
+      ],
+      [
+        0.5,
+        1.0
+      ],
+      [
+        1.0,
+        1.1
+      ]
+    ],
+    "curl_pow": 1.55,
+    "curl_random": 0.3,
+    "wave_amp": 0.0055,
+    "wave_cycles": 0.6,
+    "clump_size": 3,
+    "clump_strength": 0.22,
+    "clump_pow": 1.8,
+    "root_thickness": 0.0125,
+    "tip_ratio": 0.16,
+    "taper_pow": 1.55,
+    "thickness_random": 0.22,
+    "root_fade": 0.06,
+    "tip_fade": 0.02,
+    "opacity": 1.0,
+    "depth_spread": 0.28,
+    "depth_slope": 0.05,
+    "strays": 16,
+    "stray_length": 0.34,
+    "stray_thickness": 0.6,
+    "stray_jitter_deg": 14.0,
+    "points": 28
+  },
+  "color": {
+    "root": "#1a120e",
+    "tip": "#3a271e",
+    "t_pow": 1.1,
+    "value_variation": 0.2,
+    "hue_variation": 0.05
+  }
+}

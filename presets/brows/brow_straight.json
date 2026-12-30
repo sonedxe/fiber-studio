@@ -1,0 +1,169 @@
+{
+  "schema": "fiber_studio.recipe/1",
+  "id": "brow_straight",
+  "kind": "brow",
+  "label": "Brows · Straight",
+  "description": "Low-arch, straighter brow: less upright inner direction and stronger combing toward the centre.",
+  "seed": 6404,
+  "cell": {
+    "aspect": 4.0,
+    "height": 512
+  },
+  "bake": {
+    "supersample": 2,
+    "bleed_h": 0.035,
+    "cutout": [
+      0.1,
+      0.5
+    ]
+  },
+  "shape": {
+    "count": 780,
+    "x_start": 0.05,
+    "x_end": 0.95,
+    "density": [
+      [
+        0.0,
+        0.85
+      ],
+      [
+        0.18,
+        1.0
+      ],
+      [
+        0.7,
+        1.0
+      ],
+      [
+        1.0,
+        0.72
+      ]
+    ],
+    "center_profile": [
+      [
+        0.0,
+        0.34
+      ],
+      [
+        0.25,
+        0.4
+      ],
+      [
+        0.55,
+        0.455
+      ],
+      [
+        0.72,
+        0.455
+      ],
+      [
+        0.9,
+        0.4
+      ],
+      [
+        1.0,
+        0.36
+      ]
+    ],
+    "half_profile": [
+      [
+        0.0,
+        0.07
+      ],
+      [
+        0.18,
+        0.075
+      ],
+      [
+        0.45,
+        0.058
+      ],
+      [
+        0.72,
+        0.042
+      ],
+      [
+        0.9,
+        0.024
+      ],
+      [
+        1.0,
+        0.008
+      ]
+    ],
+    "band_scale": 0.96,
+    "arch": -0.02,
+    "flow_in_deg": 55.0,
+    "flow_out_deg": 18.0,
+    "comb_deg": 26.0,
+    "length": 0.152,
+    "length_profile": [
+      [
+        0.0,
+        0.84
+      ],
+      [
+        0.15,
+        0.96
+      ],
+      [
+        0.35,
+        1.0
+      ],
+      [
+        0.7,
+        0.93
+      ],
+      [
+        0.9,
+        0.72
+      ],
+      [
+        1.0,
+        0.5
+      ]
+    ],
+    "length_random": 0.25,
+    "lean_jitter_deg": 9.0,
+    "curl_deg": 16.0,
+    "curl_profile": [
+      [
+        0.0,
+        0.8
+      ],
+      [
+        0.5,
+        1.0
+      ],
+      [
+        1.0,
+        1.1
+      ]
+    ],
+    "curl_pow": 1.35,
+    "curl_random": 0.35,
+    "wave_amp": 0.003,
+    "wave_cycles": 0.5,
+    "root_thickness": 0.0082,
+    "tip_ratio": 0.34,
+    "taper_pow": 1.2,
+    "thickness_random": 0.3,
+    "root_fade": 0.08,
+    "tip_fade": 0.1,
+    "opacity": 1.0,
+    "depth_spread": 0.3,
+    "depth_slope": 0.03,
+    "strays": 16,
+    "stray_length": 0.7,
+    "stray_thickness": 0.6,
+    "stray_jitter_deg": 14.0,
+    "points": 12
+  },
+  "color": {
+    "root": "#3a2a20",
+    "tip": "#7a5f49",
+    "t_pow": 1.0,
+    "value_variation": 0.22,
+    "hue_variation": 0.05
+  }
+}

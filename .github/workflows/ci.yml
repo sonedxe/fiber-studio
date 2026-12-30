@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+jobs:
+  engine:
+    name: Engine tests (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Engine tests (raster backend, no Blender)
+        run: python tests/test_engine.py
+      - name: Validate presets, atlases and recipe schema
+        run: |
+          python - <<'EOF'
+          import json
+          from pathlib import Path
+
+          root = Path(".")
+          recipes = sorted((root / "presets").glob("*/*.json"))
+          assert recipes, "no presets found"
+          ids = set()
+          for path in recipes:
+              data = json.loads(path.read_text(encoding="utf-8"))
+              assert data.get("label") and data.get("description"), f"missing metadata: {path}"
+              if "recipes" in data or "cells" in data:
+                  assert data.get("schema") == "fiber_studio.atlas/1", path
+                  assert data.get("resolution") and data.get("cells"), path
+              else:
+                  assert data.get("schema") == "fiber_studio.recipe/1", path
+                  assert data["id"] not in ids, f"duplicate recipe id: {data['id']}"
+                  ids.add(data["id"])
+                  assert data.get("kind") in {"lash_upper", "lash_lower", "brow", "hair_lock"}, path
+                  assert isinstance(data.get("seed"), int), path
+                  assert data.get("cell", {}).get("aspect") and data.get("shape"), path
+          print(f"validated {len(recipes)} preset/atlas JSON files ({len(ids)} recipes)")
+          EOF
+      - name: CLI smoke test
+        run: |
+          python -m fiber_engine.cli list-presets > /dev/null
+          python -m fiber_engine.cli bake lash_upper_wispy --height 128 --backend raster --out /tmp/fs-smoke --maps basic
+          test -f /tmp/fs-smoke/lash_upper_wispy_color.png
+          test -f /tmp/fs-smoke/lash_upper_wispy_normal.png
+          test -f /tmp/fs-smoke/manifest.json
+
+  package:
+    name: Validate Blender extension zip
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Rebuild and compare extension zip
+        run: |
+          python addon/build_zip.py
+          python - <<'EOF'
+          import zipfile
+          from pathlib import Path
+
+          zips = sorted(Path("dist").glob("fiber_studio-*.zip"))
+          assert len(zips) == 1, zips
+          with zipfile.ZipFile(zips[0]) as zf:
+              names = set(zf.namelist())
+          assert "fiber_studio/__init__.py" in names
+          assert "fiber_studio/blender_manifest.toml" in names
+          print("zip OK:", zips[0], sorted(names))
+          EOF

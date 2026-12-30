@@ -1,0 +1,53 @@
+{
+  "schema": "fiber_studio.atlas/1",
+  "name": "brows_atlas_2k",
+  "mode": "brows",
+  "label": "Brows · 2K Atlas",
+  "description": "Four 2048×512 brow strips: Natural, Soft, Dense and Straight. Roots at the bottom; +X toward the brow tail.",
+  "resolution": [
+    2048,
+    2048
+  ],
+  "cells": [
+    {
+      "recipe": "brow_natural",
+      "rect_px": [
+        0,
+        0,
+        2048,
+        512
+      ],
+      "note": "brow · natural"
+    },
+    {
+      "recipe": "brow_soft",
+      "rect_px": [
+        0,
+        512,
+        2048,
+        512
+      ],
+      "note": "brow · soft"
+    },
+    {
+      "recipe": "brow_dense",
+      "rect_px": [
+        0,
+        1024,
+        2048,
+        512
+      ],
+      "note": "brow · dense"
+    },
+    {
+      "recipe": "brow_straight",
+      "rect_px": [
+        0,
+        1536,
+        2048,
+        512
+      ],
+      "note": "brow · straight"
+    }
+  ]
+}

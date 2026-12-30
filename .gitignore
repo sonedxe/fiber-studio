@@ -1,0 +1,25 @@
+# Generated baked textures — regenerate with the CLI (see README)
+/library/
+
+# Local showcase scene (depends on library/ and local absolute paths)
+/studio/salon_showcase.blend
+
+# Third-party visual references kept for local comparison only
+/docs/referencias/
+
+# Blender backups
+*.blend1
+*.blend2
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

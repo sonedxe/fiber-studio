@@ -1,0 +1,63 @@
+{
+  "schema": "fiber_studio.atlas/1",
+  "name": "lashes_atlas_2k",
+  "mode": "lashes",
+  "label": "Lashes · 2K Atlas",
+  "description": "Three top rows of 2048×512 (Natural, Dense, Wispy) plus a bottom row with two 1024×512 cells (Lower Natural and Sparse). Roots at the bottom, tips at the top; +X toward the temple.",
+  "resolution": [
+    2048,
+    2048
+  ],
+  "cells": [
+    {
+      "recipe": "lash_upper_natural",
+      "rect_px": [
+        0,
+        0,
+        2048,
+        512
+      ],
+      "note": "upper · natural"
+    },
+    {
+      "recipe": "lash_upper_dense",
+      "rect_px": [
+        0,
+        512,
+        2048,
+        512
+      ],
+      "note": "upper · dense / glam"
+    },
+    {
+      "recipe": "lash_upper_wispy",
+      "rect_px": [
+        0,
+        1024,
+        2048,
+        512
+      ],
+      "note": "upper · soft / wispy"
+    },
+    {
+      "recipe": "lash_lower_natural",
+      "rect_px": [
+        0,
+        1536,
+        1024,
+        512
+      ],
+      "note": "lower · natural"
+    },
+    {
+      "recipe": "lash_lower_sparse",
+      "rect_px": [
+        1024,
+        1536,
+        1024,
+        512
+      ],
+      "note": "lower · sparse / soft"
+    }
+  ]
+}
