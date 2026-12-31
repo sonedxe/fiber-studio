@@ -1,8 +1,8 @@
-"""Generate the v0.5 showcase sheets in docs/ (development tool).
+"""Generate the showcase sheets in docs/ (development tool).
 
 Needs Pillow + NumPy and a baked library/ folder (run the CLI bake first).
 Outputs:
-    docs/results-v0.5.png   gallery of all 13 variants (Cycles bakes)
+    docs/results.png        gallery of all 16 variants (Cycles bakes, incl. card presets)
     docs/maps-detail.png    ×2 zoom of real map pixels for lash / brow / hair
 
 Usage (from the repository root):
@@ -29,7 +29,7 @@ SUB = (200, 196, 188)
 LASHES_UPPER = ["lash_upper_natural", "lash_upper_dense", "lash_upper_wispy"]
 LASHES_LOWER = ["lash_lower_natural", "lash_lower_sparse"]
 BROWS = ["brow_natural", "brow_soft", "brow_dense", "brow_straight"]
-HAIR = ["hair_lock_straight", "hair_lock_wavy", "hair_wisps", "hair_baby"]
+HAIR = ["hair_lock_straight", "hair_lock_wavy", "hair_clump_straight", "hair_clump_wavy", "hair_wisps", "hair_baby", "hair_braid_band"]
 
 
 def _font(size: int):
@@ -114,7 +114,7 @@ def make_results():
 
     sheet = Image.new("RGB", (W, H), BG)
     dr = ImageDraw.Draw(sheet)
-    dr.text((pad, y_title), "Fiber Studio v0.5 · Example results (13 variants)", font=f_title, fill=TITLE)
+    dr.text((pad, y_title), "Fiber Studio v0.6 · Example results (16 variants)", font=f_title, fill=TITLE)
     dr.text((pad, y_title + 44), "Real Blender hair curves + Cycles · 2× supersampling · ray-traced clump AO · color + alpha previews over skin", font=f_sub, fill=DIM)
 
     # ---- lashes
@@ -139,7 +139,7 @@ def make_results():
 
     # ---- hair
     dr.text((pad, y_hair_head), "Hair", font=f_sec, fill=TITLE)
-    dr.text((pad + 66, y_hair_head + 6), "1024×4096 locks (straight / wavy) · 512×2048 wisps / baby", font=f_sec_dim, fill=DIM)
+    dr.text((pad + 66, y_hair_head + 6), "1024×4096 locks, card clumps & braid band · 512×2048 wisps / baby", font=f_sec_dim, fill=DIM)
     for i, rid in enumerate(HAIR):
         x = pad + i * (hair_w + gap)
         sheet.paste(_fit(_skin_preview(rid, "hair"), hair_w, hair_h), (x, y_hair))
@@ -164,13 +164,17 @@ def make_results():
         ("", False),
         ("Baked with Cycles hair curves (2× supersampling)", True),
         ("and ray-traced clump-scale AO.", False),
+        ("", False),
+        ("v0.6 card presets:", True),
+        ("hair_clump_straight · hair_clump_wavy", False),
+        ("hair_braid_band (tiling, for braids/wraps)", False),
     ]
     for line, strong in notes:
         if line:
             dr.text((nx, ny), line, font=f_small, fill=SUB if strong else DIM)
         ny += 24 if line else 12
 
-    out = HERE / "results-v0.5.png"
+    out = HERE / "results.png"
     sheet.save(out)
     print("[docs] ->", out, sheet.size)
 

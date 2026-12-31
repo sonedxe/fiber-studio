@@ -6,15 +6,17 @@ Fiber Studio is a self-contained toolchain for creating game-ready hair textures
 
 - a **Python engine** that generates hair strands procedurally (lashes, brows, hair locks) and bakes **13 coherent PBR maps** from a real Cycles render of native Blender hair curves;
 - a **Blender 5.x add-on** with a card-based study scene, live parameter sliders, instant CPU previews, selective map export and atlas baking;
-- a **demo salon scene** built entirely with the add-on (wig on a mannequin, lash display, brow palette, serum bottle) including a **hybrid strand wig**: 24k Cycles hair curves over 4K hair-card maps with a braided crown.
+- a **100% hair-card salon showcase**: a 659-card wig on a mannequin (33,340 triangles, zero strand curves, braided crown, alpha-tested 4K card maps), lash display, brow palette and serum bottle — plus a **card wig builder** (`studio/build_card_wig.py`) that rebuilds it from Fiber Studio textures.
 
 No paid add-ons, no external services, no subscriptions. Everything runs with Blender and NumPy.
 
 ![Fiber Studio showcase](renders/salon_showcase_main.png)
 
-| Wig detail (strands + braid) | Product display |
+| Wig close-up (cards only) | Product display |
 |---|---|
 | ![Wig close-up](renders/salon_showcase_wig.png) | ![Lashes, brows and serum](renders/salon_showcase_display.png) |
+
+![Card wig breakdown: clay + wireframe vs final render](docs/card-wig-breakdown.png)
 
 ## Highlights
 
@@ -24,7 +26,8 @@ No paid add-ons, no external services, no subscriptions. Everything runs with Bl
 - **Deterministic:** same recipe + seed ⇒ byte-identical PNGs.
 - **Atlas packing:** 2K atlases for lashes, brows and hair with `_layout.json` (pixel rects + UVs) ready for cards.
 - **Fast preview vs. final quality:** the add-on’s live card preview uses a fast analytic CPU rasterizer (~0.4 s); final bakes use Cycles hair curves.
-- **13 ready-made presets** (5 lash, 4 brow, 4 hair) and 3 atlases, plus 4K hair presets for close-ups.
+- **Game-ready card showcase:** the salon wig is built only from cards — 659 cards, 33,340 triangles, 0 strand curves — using five 4K texture sets, alpha-tested cards, per-card vertex tint and flow-driven anisotropic highlights. See [Card wig builder](#card-wig-builder-game-ready).
+- **16 ready-made presets** (5 lash, 4 brow, 7 hair) and 3 atlases: 4K locks, dedicated **card clump presets** (`hair_clump_straight`, `hair_clump_wavy`), a **tiling braid band** (`hair_braid_band`) and 2K wisps/baby hairs.
 - **Blender-native add-on UI:** native preset list, sliders, tooltips, export checklist, collapsible advanced/export/help panels.
 
 ## Repository layout
@@ -50,7 +53,8 @@ fiber_studio/
 ├─ library/                 Generated outputs (ignored by git — regenerate with CLI)
 ├─ studio/
 │  ├─ fiber_studio.blend    Study scene (preview card, camera, lights, backdrop)
-│  └─ build_studio_blend.py Rebuilds the study .blend
+│  ├─ build_studio_blend.py Rebuilds the study .blend
+│  └─ build_card_wig.py     Builds the card-only salon wig (cards, braid, cap)
 ├─ renders/                 Showcase renders (salon demo scene)
 ├─ docs/                    Guides, specification, map reference images
 ├─ tests/                   Engine and Cycles backend tests (Python)
@@ -72,7 +76,7 @@ fiber_studio/
 
 ## Install the add-on
 
-1. Build or use the bundled extension: `dist/fiber_studio-0.5.0.zip`.
+1. Build or use the bundled extension: `dist/fiber_studio-0.6.0.zip`.
 2. In Blender: **Edit → Preferences → Extensions → Install from Disk…** and choose the zip.
 3. In the add-on preferences set the **Fiber Studio folder** to this repository (for example `/path/to/fiber-studio`). The add-on also reads `FIBER_STUDIO_ROOT` from the environment. If you launch the add-on directly from the repository (`addon/fiber_studio` on `sys.path`), it detects the repository root automatically.
 4. Open `studio/fiber_studio.blend`. In the 3D Viewport press `N` and open the **Fiber Studio** tab. Use `Numpad 0` for the camera view and `Z → Rendered` to see the card.
@@ -93,6 +97,28 @@ The add-on never saves `.blend` files automatically and never modifies character
 
 Bake times with Cycles (CPU, 2× supersampling): lashes/brows 512 px ≈ 5–13 s per variant, hair 2048 px ≈ 9–21 s, hair 4096 px ≈ 70 s; 2K atlases ≈ 30–55 s.
 
+## Card wig builder (game-ready)
+
+The salon wig is **not** rendered with strand hair. It is a pure hair-card asset built by [`studio/build_card_wig.py`](studio/build_card_wig.py) from Fiber Studio's baked card presets:
+
+| Metric | Value |
+|---|---|
+| Cards | **659** (314 straight, 211 wavy, 106 wisps, 25 baby, 3 braid strand ribbons) |
+| Triangles | **33,340** (within the 20k–60k triangle hero-hair budget; NPC cards typically use 5k–15k) |
+| Strand curves in the render | **0** |
+| Texture sets | 5 UV-mapped 4K sets: `hair_clump_straight`, `hair_clump_wavy`, `hair_wisps`, `hair_baby`, `hair_braid_band` |
+| Geometry | 3-vertex-wide leaf-profile cards with outward bulge, per-card vertex tint, root→tip UVs; braided crown of 3 tiling strand ribbons over a 576-vertex core; dark scalp cap |
+| Shading | Alpha-tested coverage, per-card tint × AO, specular-derived roughness, tangent-space normals, flow/`tangent`-map anisotropy, light coat; game-equivalent masked materials |
+
+Rebuild it on the salon scene (needs the baked `library/`):
+
+```bash
+blender -b studio/salon_showcase.blend --python studio/build_card_wig.py -- --lights --save studio/salon_showcase.blend
+# options: --seed 771  --no-braid  --no-fringe  --no-top  --stats build.json
+```
+
+The builder removes every strand curve and old card layer, then generates the guide-flow cards around the mannequin ellipsoid (`HX, HY, HZ`, `RX, RY, RZ` at the top of the script — change them or the guide functions for another head). Earlier 0.5.0 showcase renders used 24,564 Cycles hair curves; 0.6.0 replaces them completely with the card asset above. See [`docs/showcase-scene.md`](docs/showcase-scene.md) for the layer breakdown and shader notes.
+
 ## Command line
 
 From the repository root:
@@ -101,7 +127,7 @@ From the repository root:
 python3 -m fiber_engine.cli list-presets
 python3 -m fiber_engine.cli bake lash_upper_natural --height 512
 python3 -m fiber_engine.cli bake hair_lock_wavy --height 4096 --maps basic
-python3 -m fiber_engine.cli bake-all --mode all              # all 13 recipes (Cycles)
+python3 -m fiber_engine.cli bake-all --mode all              # all 16 recipes (Cycles)
 python3 -m fiber_engine.cli bake-atlas lashes_atlas_2k
 python3 -m fiber_engine.cli bake-atlas hair_atlas_2k --scale 0.5   # -> hair_atlas_2k_1024x1024
 python3 -m fiber_engine.cli previews                          # fast 256 px preview cache (raster)
@@ -176,27 +202,32 @@ All tests clean up after themselves (temporary presets, bakes, atlases and previ
 
 ```bash
 python3 docs/make_reference.py          # map reference, normal zoom, 512 vs 1024 comparison (needs Pillow; Cycles for the comparison bake)
-python3 docs/make_showcase.py           # variant gallery + map detail sheet (needs Pillow + baked library/)
+python3 docs/make_showcase.py           # 16-variant gallery + map detail sheet (needs Pillow + baked library/)
 blender -b --factory-startup --python studio/build_studio_blend.py
+blender -b studio/salon_showcase.blend --python studio/build_card_wig.py -- --lights --save studio/salon_showcase.blend
 python3 addon/build_zip.py              # builds dist/fiber_studio-<version>.zip
-blender --command extension validate dist/fiber_studio-0.5.0.zip
+blender --command extension validate dist/fiber_studio-0.6.0.zip
+# optional: bake a 4096 px card preset used by the builder
+python3 -m fiber_engine.cli bake hair_clump_wavy --height 4096
 ```
 
 ## Showcase scene
 
-`renders/` contains renders of a full salon display built with the add-on inside Blender: a wavy wig on a mannequin (hybrid: 24k fiber strands + braided crown + 4K card maps), a cream lash display with three lash strips, a blush brow palette with three brows, a serum bottle, walnut counter, marble slab and brass-rimmed mirror. See [`docs/showcase-scene.md`](docs/showcase-scene.md) for the asset breakdown, material wiring and cameras.
+`renders/` contains renders of a salon display built inside Blender: a card-only wavy wig on a mannequin (659 cards, 33,340 triangles, zero curves, braided crown, 4K card maps), a cream lash display with three lash strips, a blush brow palette with three brows, a serum bottle, walnut counter, marble slab and brass-rimmed mirror. See [`docs/showcase-scene.md`](docs/showcase-scene.md) for the asset breakdown, builder details, material wiring and cameras.
 
-The demo `.blend` itself is not tracked because it references the generated `library/` textures; all source assets (recipes, add-on, engine, studio scene builder) are in this repository. `library/`, `studio/salon_showcase.blend` and third-party reference images under `docs/referencias/` are listed in `.gitignore`.
+The demo `.blend` itself is not tracked because it references the generated `library/` textures; all source assets (recipes, add-on, engine, card wig builder, studio scene builder) are in this repository. Rebuild the baked library once with `build-all` (it bakes all 16 presets at the cell height stored in each recipe — including the three 4096 px card presets — plus the three 2K atlases), then run the card wig builder. `library/`, `studio/salon_showcase.blend` and third-party reference images under `docs/referencias/` are listed in `.gitignore`.
 
 ## Versioning
 
-Fiber Studio uses semantic versioning. Current version: **0.5.0**. See [`CHANGELOG.md`](CHANGELOG.md). Releases are tagged `vX.Y.Z`; each tag has an installable extension zip.
+Fiber Studio uses semantic versioning. Current version: **0.6.0**. See [`CHANGELOG.md`](CHANGELOG.md). Releases are tagged `vX.Y.Z`; each tag has an installable extension zip.
 
 ## Limitations and roadmap
 
-- Procedural strand recipes are art-directable starting points, not a full groom editor; the demo wig’s strand layer was generated programmatically in Blender and is included as renders/source documentation only.
+- The card wig builder is tuned to the salon mannequin’s head ellipsoid and one groom; it is a reference implementation for building card hair from Fiber Studio textures, not yet a general-purpose groom editor for arbitrary heads.
+- The card wig is a single LOD; LOD generation, texture packing and glTF/FBX/engine export are not automated yet. The braided crown uses three tiling strand ribbons (cards) over a dark core, not a full braided-card mesh.
+- Card edges seen at grazing angles can still read as thin sheets; more layered wisp cards or a dedicated anisotropic hair shader would close that gap further.
 - `specular` and `translucency` are derived masks, not physical render passes.
-- Roadmap: in-add-on strand workspace, baking from user-groomed hair curves, card placement/grooming helpers, glTF/FBX card export and Unreal/Unity material presets.
+- Roadmap: in-add-on card placement/grooming workspace, head-aware card builder, automatic LODs and atlas packing, glTF/FBX export, and Unreal/Unity material presets.
 
 ## License
 

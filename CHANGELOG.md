@@ -4,6 +4,49 @@ All notable changes to Fiber Studio are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.6.0] - 2026-12-30
+
+Card-only showcase rework: the salon wig is now a pure, game-ready hair-card
+asset and the strand-curve hybrid render has been removed.
+
+### Added
+
+- **Card wig builder** (`studio/build_card_wig.py`): builds the salon wig from
+  baked Fiber Studio maps with no strand curves — 659 cards, 33,340 triangles,
+  3 tiling braid ribbons over a 576-vertex core, a dark scalp cap, per-card
+  vertex tint and leaf-profile ribbons with outward bulge.
+- **Card presets baked at 1024×4096**:
+  - `hair_clump_straight` / `hair_clump_wavy`: 66 / 62 bold strands grouped in
+    5 / 4 converging sub-clumps with a strong whole-lock taper and feathered tips;
+  - `hair_braid_band`: 18-strand vertically tiling band for braids, wraps and
+    strand ribbons.
+- **Card material** (`FS Cards · <key>`): alpha-tested coverage, card tint ×
+  pigment × AO base colour, specular-derived roughness, 16-bit normal map,
+  flow/`tangent`-map anisotropy, light coat; optional hair-light boost for the
+  salon scene.
+- **Breakdown sheet** `docs/card-wig-breakdown.png` (clay + wireframe vs final
+  Cycles render of the card wig) and rebuilt salon renders:
+  `renders/salon_showcase_main.png`, `salon_showcase_wig.png`,
+  `salon_showcase_display.png`.
+- Card presets (`hair_clump_straight`, `hair_clump_wavy`, `hair_braid_band`)
+  listed in the results gallery (`docs/results.png`, 16 variants).
+
+### Changed
+
+- The salon showcase wig is **100% hair cards**: the 24,564 Cycles strand
+  curves from 0.5.0 are no longer built, rendered or required. All visible hair
+  in the renders is card geometry (plus the small scalp/bristle core meshes).
+- Showcase scene notes rewritten for the card wig; README documents the card
+  builder, budgets and limitations.
+- Results gallery renamed to `docs/results.png` and updated to 16 variants.
+- Version bumped to 0.6.0 (engine, add-on manifest, zip, docs).
+
+### Fixed
+
+- Card roots are narrow and tucked under the braid (leaf width profile), thin
+  wisps are alpha-tested so transparent areas no longer pick up sheen, and
+  braid/crown seams are covered by the tiling band and scalp cap.
+
 ## [0.5.0] - 2026-12-30
 
 First public release: the real hair-curve bake engine, 4K hair presets, atlases,

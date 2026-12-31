@@ -4,7 +4,7 @@ Modes: Lashes · Brows · Hair. The engine lives in fiber_engine/ at the Fiber
 Studio repository root and is imported by adding that folder to sys.path
 (configurable in the add-on preferences or with FIBER_STUDIO_ROOT).
 
-Panel design (v0.5.0):
+Panel design (v0.6.0):
   - Mode selector (Lashes / Brows / Hair).
   - Native recipe list (UIList; click = load) with the active description.
   - Save the edited recipe as a new preset / discard changes.
@@ -41,7 +41,7 @@ from bpy.types import AddonPreferences, Operator, Panel, PropertyGroup, UIList
 bl_info = {
     "name": "Fiber Studio",
     "author": "Edson Gutierrez",
-    "version": (0, 5, 0),
+    "version": (0, 6, 0),
     "blender": (5, 1, 0),
     "location": "3D Viewport > Sidebar (N) > Fiber Studio",
     "description": "Hair card textures (lashes, brows, hair) baked from your own recipes",

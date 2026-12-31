@@ -130,7 +130,7 @@ def main():
 
     # 5) mode change -> hair
     fs.mode = "hair"
-    assert _item_ids(fs) == ["hair_baby", "hair_lock_straight", "hair_lock_wavy", "hair_wisps"], _item_ids(fs)
+    assert _item_ids(fs) == ["hair_baby", "hair_braid_band", "hair_clump_straight", "hair_clump_wavy", "hair_lock_straight", "hair_lock_wavy", "hair_wisps"], _item_ids(fs)
     assert _item_ids(fs)[fs.preset_index] == "hair_lock_straight"
     assert fs.atlas_id == "hair_atlas_2k"
     fs_addon._load_timer()

@@ -17,7 +17,7 @@ The sidebar panel (`N` → **Fiber Studio** tab) is organised as a working tool 
 | **Export / Bake** (open) | **Engine** (Cycles hair curves / Fast CPU), **Size**, map checklist (basics + extras), **Bake Variant**, **Bake Atlas**. | · **Cycles · Hair Curves** is the default; a short line explains that each strand is a real hair curve with 2× supersampling and clump-scale AO, and that the card preview is fast (CPU).<br>· **Quality** only appears for the *Fast (CPU)* engine: no controls that don’t apply.<br>· The checklist is explicit: only ticked maps are written (*All / Basic / None*).<br>· Under each button the exact output folder is shown (`Saved to: library/...`).<br>· The atlas is chosen automatically from the mode (no dynamic dropdown); if several exist, toggle buttons appear.<br>· Scale ≠ 1× adds a resolution suffix to the atlas folder name. |
 | **Quick Guide** (collapsed) | 7-step mini tutorial + buttons to open `docs/quickstart.md` and `docs/map-reference.png`. | Progressive disclosure: help is available but out of the way. |
 
-## Rendering engines (v0.5.0)
+## Rendering engines (v0.6.0)
 
 - **Bake = Cycles hair curves**: each strand is a native Blender hair curve rendered with 2× supersampling. Normal is `Geometry.Normal` of the curve, AO is ray-traced at clump scale (smooth, no speckles), depth is `View Z Depth`, color is emission of the root→tip attribute, and root/strand ID come from `Hair Info` (Intercept / Random).
 - **Quality over speed**: final bakes take tens of seconds because they are one-off per texture. A minimum visible radius prevents broken tips and the cutout alpha is derived from the already antialiased alpha.

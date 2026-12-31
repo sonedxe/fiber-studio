@@ -163,10 +163,10 @@ def build():
     # ---------------- help text ----------------
     txt = bpy.data.texts.new("README - Fiber Studio")
     txt.write(
-        "FIBER STUDIO · hair card texture study scene (v0.5)\n"
+        "FIBER STUDIO · hair card texture study scene (v0.6)\n"
         "===================================================\n\n"
         "1) Install the add-on: Edit > Preferences > Extensions > top-right menu\n"
-        "   > Install from Disk... > dist/fiber_studio-0.5.0.zip\n"
+        "   > Install from Disk... > dist/fiber_studio-0.6.0.zip\n"
         "2) Open this file. In the 3D Viewport press N and open the 'Fiber Studio' tab.\n"
         "3) Choose the MODE at the top: Lashes · Brows · Hair. Click a recipe in the list\n"
         "   to load it; the study card shows the preview.\n"

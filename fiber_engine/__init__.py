@@ -17,5 +17,5 @@ Modules:
     cli             command line interface
 """
 
-__version__ = "0.5.0"
+__version__ = "0.6.0"
 ENGINE_NAME = "fiber_studio"

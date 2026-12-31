@@ -1,0 +1,128 @@
+{
+  "schema": "fiber_studio.recipe/1",
+  "id": "hair_braid_band",
+  "kind": "hair_lock",
+  "label": "Hair \u00b7 Braid band (tiling)",
+  "description": "Seamless vertically tiling strand band for braids, wraps and strand ribbons: strands run root-to-tip with no fade, so the texture repeats along the strand.",
+  "seed": 7603,
+  "cell": {
+    "aspect": 0.25,
+    "height": 4096
+  },
+  "bake": {
+    "supersample": 2,
+    "bleed_h": 0.03,
+    "cutout": [
+      0.1,
+      0.5
+    ]
+  },
+  "shape": {
+    "count": 18,
+    "x_start": 0.05,
+    "x_end": 0.95,
+    "density": [
+      [
+        0.0,
+        0.9
+      ],
+      [
+        0.3,
+        1.0
+      ],
+      [
+        0.7,
+        1.0
+      ],
+      [
+        1.0,
+        0.9
+      ]
+    ],
+    "root_y": 0.0,
+    "root_line": [
+      [
+        0.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ]
+    ],
+    "root_jitter_y": 0.0,
+    "length": 0.992,
+    "length_profile": [
+      [
+        0.0,
+        1.0
+      ],
+      [
+        1.0,
+        1.0
+      ]
+    ],
+    "length_random": 0.0,
+    "lean_profile": [
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.5,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ]
+    ],
+    "lean_jitter_deg": 0.0,
+    "curl_deg": 0.0,
+    "curl_profile": [
+      [
+        0.0,
+        1.0
+      ],
+      [
+        1.0,
+        1.0
+      ]
+    ],
+    "curl_pow": 1.5,
+    "curl_random": 0.0,
+    "wave_amp": 0.005,
+    "wave_cycles": 2.0,
+    "wave_phase_base": 0.7,
+    "wave_phase_jitter": 0.0,
+    "wave_amp_random": 0.35,
+    "wave_cycles_random": 0.0,
+    "clump_count": 1,
+    "clump_strength": 0.0,
+    "clump_pow": 1.5,
+    "lock_taper": 0.0,
+    "lock_taper_pow": 1.0,
+    "root_thickness": 0.0072,
+    "tip_ratio": 1.0,
+    "taper_pow": 1.0,
+    "thickness_random": 0.3,
+    "root_fade": 0.0,
+    "tip_fade": 0.0,
+    "opacity": 1.0,
+    "depth_spread": 0.3,
+    "depth_slope": 0.0,
+    "strays": 0,
+    "stray_length": 0.9,
+    "stray_thickness": 0.6,
+    "stray_wave_mul": 1.7,
+    "stray_jitter_deg": 1.8,
+    "points": 24
+  },
+  "color": {
+    "root": "#2a140d",
+    "tip": "#6e341f",
+    "t_pow": 1.1,
+    "value_variation": 0.26,
+    "hue_variation": 0.06
+  }
+}
