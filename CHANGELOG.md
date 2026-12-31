@@ -4,6 +4,47 @@ All notable changes to Fiber Studio are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.7.0] - 2026-12-30
+
+Card hair quality, shading and scalability pass toward the Crimson Desert /
+Where Winds Meet benchmark.
+
+### Added
+
+- **Fine card presets** (re-baked at 1024×4096): `hair_clump_straight` /
+  `hair_clump_wavy` now use 156 / 144 fine strands at 1.35‰ thickness with
+  6 / 5 converging sub-clumps, 0.62 / 0.58 lock taper and feathered tips;
+  `hair_braid_band` uses 64 fine strands (2.1‰) for a seamless rope-like braid.
+- **LOD chain** in `studio/build_card_wig.py` (`--lods`): hidden
+  `Card Wig · LOD1` (417 cards, 14,928 tris) and `Card Wig · LOD2`
+  (223 cards, 6,240 tris) collections built from the same seed; LOD sheet
+  `docs/card-wig-lods.png`.
+- **Research & roadmap** `docs/next-gen-hair.md`: how AAA productions groom
+  strands → cards, bake strand data, shade with dual-lobe models and scale
+  with LODs/impostors; gap table against Crimson Desert / Where Winds Meet and
+  the planned dual-lobe shader, atlas/mip-alpha, hairline generator, export
+  and optional strand tier.
+
+### Changed
+
+- **Wig LOD0 rebuilt**: 821 cards, 43,496 triangles (was 659 / 33,340) —
+  2 base + 3 body + 2 outer + 1 hero + 1 wisp per lower guide, **shingled top
+  crown** (root, mid and near-braid rows covering the scalp), 16–18 rows per
+  card, 10–13 % bulge, 16 rows/twist braid ribbons.
+- **Shading**: roughness range 0.34–0.07 (from 0.36–0.09), coat 0.20,
+  stronger hair rim/kicker lights (290 / 170 / 190 W) for visible strand
+  sheen; EEVEE scene settings reduce viewport noise (raytracing off, 64 TAA).
+- Rebuilt `renders/` and `docs/card-wig-breakdown.png`; results gallery now
+  shows the v0.7 card presets.
+- Version bumped to 0.7.0.
+
+### Known gaps
+
+- EEVEE dithered alpha still stipples at low samples; Cycles is the reference
+  view. Grazing-angle card edges can still read as thin sheets. No atlas
+  packing, impostor LOD, export or strand-tier for hero close-ups yet (see
+  `docs/next-gen-hair.md`).
+
 ## [0.6.0] - 2026-12-30
 
 Card-only showcase rework: the salon wig is now a pure, game-ready hair-card

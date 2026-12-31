@@ -4,7 +4,7 @@ Fiber Studio is a project-agnostic tool for creating **hair card textures** — 
 
 ## 1. Install the add-on
 
-1. Blender → **Edit → Preferences → Extensions → Install from Disk…** → select `dist/fiber_studio-0.6.0.zip`.
+1. Blender → **Edit → Preferences → Extensions → Install from Disk…** → select `dist/fiber_studio-0.7.0.zip`.
 2. In the add-on preferences, set the **Fiber Studio folder** to this repository (if you run the add-on directly from `addon/fiber_studio`, the repository root is detected automatically; the `FIBER_STUDIO_ROOT` environment variable is also supported).
 3. Open `studio/fiber_studio.blend`. In the 3D Viewport press `N` → **Fiber Studio** tab.
    - `Numpad 0`: camera view. `Z → Material Preview` or `Rendered`: see the preview card.
@@ -40,7 +40,7 @@ Fiber Studio is a project-agnostic tool for creating **hair card textures** — 
 | Internal study preview cache | `library/.cache/preview/<id>/` (not for production) |
 | Presets / recipes | `presets/<lashes\|brows\|hair>/<id>.json` |
 | Atlas definitions | `presets/atlases/<name>.json` |
-| Installable add-on | `dist/fiber_studio-0.6.0.zip` |
+| Installable add-on | `dist/fiber_studio-0.7.0.zip` |
 
 ## 4. The maps: what each one is and why it looks like that
 
@@ -62,14 +62,14 @@ All final maps come from the **same Cycles render** of real hair curves (2× sup
 
 **Minimum maps:** start with **Color + alpha** and **Normal** (press *Basic* if you also want `color_cutout`, `alpha`, `depth`, `root` and `ao`). The rest are optional extras for advanced shaders.
 
-## 5. Included recipes (v0.6.0)
+## 5. Included recipes (v0.7.0)
 
 - **Lashes** (`presets/lashes/`): `lash_upper_natural`, `lash_upper_dense`, `lash_upper_wispy`, `lash_lower_natural`, `lash_lower_sparse`. Atlas `lashes_atlas_2k` (2048×2048: three 2048×512 upper rows + two 1024×512 lower cells).
 - **Brows** (`presets/brows/`): `brow_natural`, `brow_soft`, `brow_dense`, `brow_straight`. Atlas `brows_atlas_2k`.
 - **Hair** (`presets/hair/`): `hair_lock_straight`, `hair_lock_wavy`, `hair_wisps`, `hair_baby` (fine lock textures, atlas `hair_atlas_2k`, 2048×2048; four 512×2048 cells) plus three **card presets** baked at 1024×4096:
   - `hair_clump_straight`, `hair_clump_wavy`: fewer, bolder strands grouped into converging sub-clumps with a tapered, feathered tip — built for game hair cards;
   - `hair_braid_band`: a vertically tiling strand band for braids, wraps and strand ribbons.
-- **Card wig**: the salon showcase wig is 100% cards (659 cards, 33,340 triangles, 0 strand curves) built from those presets by `studio/build_card_wig.py`. Breakdown sheet: `docs/card-wig-breakdown.png`.
+- **Card wig**: the salon showcase wig is 100% cards — 821 cards / 43,496 triangles at LOD0, with LOD1 (14,928 tris) and LOD2 (6,240 tris) for gameplay/crowds, 0 strand curves — built from those presets by `studio/build_card_wig.py --lods`. Sheets: `docs/card-wig-breakdown.png`, `docs/card-wig-lods.png`; research and roadmap: `docs/next-gen-hair.md`.
 
 Convention: roots at the bottom, tips at the top; `+X` (right) points toward the temple for lashes and toward the tail for brows. Mirror the card/UV for the opposite side.
 

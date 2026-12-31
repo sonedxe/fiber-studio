@@ -88,7 +88,7 @@ All tests clean up temporary presets, bakes and atlas folders, and never save a
 python3 docs/make_reference.py
 python3 docs/make_showcase.py
 blender -b --factory-startup --python studio/build_studio_blend.py
-blender -b studio/salon_showcase.blend --python studio/build_card_wig.py -- --lights --save studio/salon_showcase.blend
+blender -b studio/salon_showcase.blend --python studio/build_card_wig.py -- --lights --lods --save studio/salon_showcase.blend
 python3 addon/build_zip.py
 blender --command extension validate dist/fiber_studio-<version>.zip
 ```

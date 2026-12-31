@@ -1,7 +1,7 @@
 schema_version = "1.0.0"
 
 id = "fiber_studio"
-version = "0.6.0"
+version = "0.7.0"
 name = "Fiber Studio"
 tagline = "Hair card textures: lashes, brows and hair from recipes"
 maintainer = "Edson Gutierrez"

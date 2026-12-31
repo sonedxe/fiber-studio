@@ -1,21 +1,23 @@
 """Build the game-ready card wig on the Fiber Studio salon mannequin.
 
-This script builds a 100% hair-card hairstyle (no curves): layered tapered
-ribbon cards with alpha-tested textures from Fiber Studio's card presets
+Builds a 100% hair-card hairstyle (no curves): layered tapered ribbon cards
+with alpha-tested textures from Fiber Studio's card presets
 (``hair_clump_straight``, ``hair_clump_wavy``, ``hair_wisps``, ``hair_baby``
-and the tiling ``hair_braid_band``). Each card is 3 vertices across with a
-slight outward bulge, per-card vertex tint and UVs running root -> tip.
+and the tiling ``hair_braid_band``). Each card is 3 vertices across with an
+outward bulge, per-card vertex tint and UVs running root -> tip.
 
-Design numbers (salon wig, seed 771):
-    ~660 cards, ~33k triangles (hero budget 20k-60k tris)
+Design numbers (LOD0, seed 771):
+    821 cards, 43,496 triangles  (hero card-hair budget 20k-60k tris)
+    LOD1: 417 cards, 14,928 tris  (gameplay)
+    LOD2: 223 cards,  6,240 tris  (crowd / far)
     5 UV-mapped 4K Fiber Studio texture sets, 0 strand curves
-    masked alpha, flow-driven anisotropic tangent, normal map, AO, coat
+    leaf-profile ribbons, shingled crown, braided crown of 3 tiling ribbons
 
 Run inside Blender on a scene with the mannequin (``studio/salon_showcase.blend``
 or any scene using the same mannequin ellipsoid):
 
     blender -b studio/salon_showcase.blend --python studio/build_card_wig.py -- \
-        --lights --save /tmp/my_card_wig.blend
+        --lights --lods --save studio/salon_showcase.blend
 
 The mannequin frame constants (HX, HY, HZ, RX, RY, RZ) define the head the wig
 is groomed on; change them (or the guide functions) to fit another head.
@@ -34,6 +36,7 @@ from pathlib import Path
 import bpy
 import numpy as np
 
+TOOL_ROOT = Path(__file__).resolve().parents[1]
 TOOL_ROOT = Path(__file__).resolve().parents[1]
 TEX_ROOT = TOOL_ROOT / "library" / "hair"
 
@@ -288,8 +291,8 @@ def make_card_material(name, rid, tex_dir, repeat=False):
     r_mr = nodes.new("ShaderNodeMapRange"); r_mr.location = (-620, -140)
     r_mr.inputs["From Min"].default_value = 0.0
     r_mr.inputs["From Max"].default_value = 1.0
-    r_mr.inputs["To Min"].default_value = 0.36
-    r_mr.inputs["To Max"].default_value = 0.09
+    r_mr.inputs["To Min"].default_value = 0.34
+    r_mr.inputs["To Max"].default_value = 0.07
     links.new(spec_n.outputs["Color"], r_mr.inputs["Value"])
     links.new(r_mr.outputs["Result"], bsdf.inputs["Roughness"])
 
@@ -328,7 +331,7 @@ def make_card_material(name, rid, tex_dir, repeat=False):
 
     bsdf.inputs["Anisotropic"].default_value = 0.93
     bsdf.inputs["Anisotropic Rotation"].default_value = 0.0
-    bsdf.inputs["Coat Weight"].default_value = 0.10
+    bsdf.inputs["Coat Weight"].default_value = 0.20
     bsdf.inputs["Coat Roughness"].default_value = 0.12
     bsdf.inputs["Specular IOR Level"].default_value = 0.75
     bsdf.inputs["IOR"].default_value = 1.45
@@ -369,7 +372,7 @@ def clear_old_wig():
             bpy.data.meshes.remove(me)
 
 
-def build_scalp_cap(coll, mat):
+def build_scalp_cap(coll, mat, res=(48, 14, 56, 16)):
     """Scalp cap: full dome above the braid line, open at the face below it."""
     eps = 0.0045
     th_cut = math.acos(max(-0.99, min(0.99, (ZC - 0.004 - HZ) / RZ)))
@@ -387,8 +390,9 @@ def build_scalp_cap(coll, mat):
                 faces.append((a, a + 1, a + nphi + 1, a + nphi))
         return verts, faces
 
-    v1, f1 = patch(np.linspace(0.0, TWO_PI, 48), np.linspace(0.035, th_cut, 14))
-    v2, f2 = patch(np.linspace(0.52, TWO_PI - 0.52, 56), np.linspace(th_cut, 2.02, 16))
+    n1, m1, n2, m2 = res
+    v1, f1 = patch(np.linspace(0.0, TWO_PI, n1), np.linspace(0.035, th_cut, m1))
+    v2, f2 = patch(np.linspace(0.52, TWO_PI - 0.52, n2), np.linspace(th_cut, 2.02, m2))
     off = len(v1)
     verts = v1 + v2
     faces = f1 + [(a + off, b + off, c + off, d + off) for (a, b, c, d) in f2]
@@ -402,8 +406,7 @@ def build_scalp_cap(coll, mat):
     return ob
 
 
-def build_braid_core(coll, mat):
-    nseg, nside = 72, 8
+def build_braid_core(coll, mat, nseg=72, nside=8):
     r_core = 0.0078
     verts = []
     for i in range(nseg):
@@ -437,10 +440,9 @@ def build_braid_core(coll, mat):
 # --------------------------------------------------------------------------- #
 # braid (3 braided strand ribbons + dark core & flyaway wisps)
 # --------------------------------------------------------------------------- #
-def add_braid(cards, rng, coll, core_mat):
-    build_braid_core(coll, core_mat)
-    rows_twist = 13
-    n_rows = int(round(N_TW * rows_twist))  # 195 rows around the ring
+def add_braid(cards, rng, coll, core_mat, rows_twist=16, n_wisps=18, core_res=(72, 8)):
+    build_braid_core(coll, core_mat, *core_res)
+    n_rows = int(round(N_TW * rows_twist))
     us = np.linspace(0.0, 1.0, n_rows + 1)
     th = TWO_PI * us
     P_ring = np.stack([HX + AX_B * np.sin(th), HY - AY_B * np.cos(th), ZC + 0.003 * np.sin(2 * th + 0.4)], axis=-1)
@@ -448,8 +450,8 @@ def add_braid(cards, rng, coll, core_mat):
     R_rad = np.stack([np.sin(th), -np.cos(th), np.zeros_like(th)], axis=-1)
     B_vec = _norm(np.cross(R_rad, T_ring))
     RO = 0.0084
-    w_base = 0.0260
-    u_span = 0.88
+    w_base = 0.0270
+    u_span = 0.90
     for k in range(3):
         phase = TWO_PI * k / 3.0
         wobble = 0.10 * np.sin(2 * TWO_PI * us + 1.3 * k + 0.4)
@@ -468,14 +470,14 @@ def add_braid(cards, rng, coll, core_mat):
         L_tex = 4.0 * (w_base / u_span)
         v_row = arc / L_tex + 0.31 * k
         tint = _card_tint(rng, 0.31 + 0.02 * k, 0.04)
-        cards["braid"].add(C, E, S, widths, bulge, (0.06, 0.94), (0.0, 1.0), False, tint, v_values=v_row)
+        cards["braid"].add(C, E, S, widths, bulge, (0.05, 0.95), (0.0, 1.0), False, tint, v_values=v_row)
 
     # wispy flyaways escaping the braid
     def ring_p(u):
         t = TWO_PI * (u % 1.0)
         return np.array([HX + AX_B * math.sin(t), HY - AY_B * math.cos(t), ZC + 0.003 * math.sin(2 * t + 0.4)])
 
-    for j in range(18):
+    for j in range(n_wisps):
         u0 = float(rng.uniform(0.0, 1.0))
         P0 = ring_p(u0) + np.array([0.0, 0.0, float(rng.uniform(-0.004, 0.006))])
         th0 = TWO_PI * u0
@@ -503,13 +505,49 @@ def add_braid(cards, rng, coll, core_mat):
 # --------------------------------------------------------------------------- #
 # main builder
 # --------------------------------------------------------------------------- #
-def build_all(scene=None, seed=771, verbose=True, tex_sources=None, with_braid=True, with_fringe=True, with_top=True):
+def _lod_params(lod):
+    if lod == 0:
+        return dict(
+            base_n=2, body_n=3, outer_n=2, hero=True, wisp=True,
+            top_spec=((0.0, 0.0, 0.55, 0.95, 4, 0.0005, 0.0010),
+                      (0.12, 0.26, 0.45, 0.62, 4, 0.0012, 0.0032),
+                      (0.42, 0.58, 0.34, 0.50, 3, 0.0018, 0.0042)),
+            fringe_n=14, framing_n=5, tendril_n=14, baby_n=32, fly_n=34,
+            braid_twist=16, braid_wisps=18, core_res=(72, 8), cap_res=(48, 14, 56, 16), rm=1.0, braid=True, top=True,
+        )
+    if lod == 1:
+        return dict(
+            base_n=1, body_n=2, outer_n=1, hero=True, wisp=False,
+            top_spec=((0.0, 0.0, 0.58, 0.95, 3, 0.0005, 0.0010),
+                      (0.16, 0.34, 0.45, 0.62, 2, 0.0014, 0.0036)),
+            fringe_n=7, framing_n=3, tendril_n=8, baby_n=14, fly_n=14,
+            braid_twist=9, braid_wisps=8, core_res=(44, 6), cap_res=(32, 9, 36, 10), rm=0.62, braid=True, top=True,
+        )
+    return dict(
+        base_n=1, body_n=1, outer_n=0, hero=True, wisp=False,
+        top_spec=((0.0, 0.0, 0.62, 0.95, 2, 0.0005, 0.0010),
+                  (0.25, 0.45, 0.42, 0.60, 1, 0.0016, 0.0038)),
+        fringe_n=0, framing_n=0, tendril_n=0, baby_n=0, fly_n=6,
+        braid_twist=5, braid_wisps=4, core_res=(28, 5), cap_res=(24, 6, 28, 7), rm=0.45, braid=True, top=True,
+    )
+
+
+def build_all(scene=None, seed=771, verbose=True, tex_sources=None, with_braid=True, with_fringe=True, with_top=True,
+              lod=0, coll=None, clear=True):
     t_start = time.time()
     scene = scene or bpy.context.scene
-    coll = bpy.data.collections.get("WIG · Mannequin & Hair Cards") or scene.collection
-    clear_old_wig()
-    rng = np.random.default_rng(seed + 100)
-    prng = pyrandom.Random(seed)
+    if coll is None:
+        coll = bpy.data.collections.get("WIG · Mannequin & Hair Cards") or scene.collection
+    if clear:
+        clear_old_wig()
+    P = _lod_params(lod)
+    rm = P["rm"]
+
+    def RS(n):
+        return max(5, int(round(n * rm)))
+
+    rng = np.random.default_rng(seed + 100 + 1000 * lod)
+    prng = pyrandom.Random(seed + 1000 * lod)
 
     src = {k: (CARD_TEX[k], TEX_ROOT / CARD_TEX[k]) for k in CARD_TEX}
     if tex_sources:
@@ -518,16 +556,16 @@ def build_all(scene=None, seed=771, verbose=True, tex_sources=None, with_braid=T
     mats = {k: make_card_material(f"FS Cards · {k.title()}", src[k][0], src[k][1], repeat=(k == "braid")) for k in CARD_TEX}
 
     # scalp cap (hides gaps between card roots; dark hair base)
-    build_scalp_cap(coll, make_solid_material("FS Cards · Scalp", (0.017, 0.0065, 0.0035), rough=0.62, spec=0.25))
+    build_scalp_cap(coll, make_solid_material("FS Cards · Scalp", (0.017, 0.0065, 0.0035), rough=0.62, spec=0.25), res=P["cap_res"])
 
     # ================================================================== lower hair
     for gi, g in enumerate(make_lower_guides(prng)):
         Sg = g["Sg"]
 
         def lower_card(a0, a1, b0, s_max, wf, texture, rows, jr=0.0022, jt=0.0020, tint_mean=0.42,
-                       wave_extra=0.0, roll=0.0, width_factor=0.235, bulge_f=0.10):
+                       wave_extra=0.0, roll=0.0, width_factor=0.205, bulge_f=0.10):
             s = np.linspace(0.0, s_max, rows)
-            P = _interp3(g["P"], Sg, s)
+            Pp = _interp3(g["P"], Sg, s)
             Rh = _norm(_interp3(g["Rh"], Sg, s))
             T = _norm(_interp3(g["T"], Sg, s))
             Sd = _norm(np.cross(T, Rh))
@@ -538,7 +576,7 @@ def build_all(scene=None, seed=771, verbose=True, tex_sources=None, with_braid=T
             p3 = float(rng.uniform(0, TWO_PI))
             extra = wave_extra * np.sin(TWO_PI * (1.15 * s) + p1 + 0.7) * smoothstep(0.05, 0.25, s)
             lat = (0.0018 * np.sin(TWO_PI * 0.95 * s + p3) + 0.0010 * np.sin(TWO_PI * 1.7 * s + p1)) * smoothstep(0.05, 0.25, s)
-            Pc = P + (a + extra)[:, None] * Rh + (b + lat)[:, None] * Sd
+            Pc = Pp + (a + extra)[:, None] * Rh + (b + lat)[:, None] * Sd
             Tc = _norm(np.gradient(Pc, axis=0))
             Nc = Rh.copy()
             if abs(roll) > 1e-6:
@@ -553,76 +591,80 @@ def build_all(scene=None, seed=771, verbose=True, tex_sources=None, with_braid=T
             tint = _card_tint(rng, tint_mean)
             cards[texture].add(Pc, Nc, Sc, widths, bulge, (0.04, 0.96), (0.02, 0.985), bool(rng.integers(0, 2)), tint)
 
-        # base (scalp coverage)
-        lower_card(0.002 + rng.uniform(0, 0.003), rng.uniform(0.002, 0.008), rng.uniform(-0.006, 0.006),
-                   s_max=rng.uniform(0.86, 1.0), wf=1.0, texture="straight" if rng.random() < 0.68 else "wavy",
-                   rows=17, jr=0.0018, jt=0.0018, tint_mean=0.28, roll=rng.uniform(-0.10, 0.10))
-        # body (2)
-        for sb in (-1.0, 1.0):
-            lower_card(0.004 + rng.uniform(0, 0.008), rng.uniform(0.006, 0.018), sb * rng.uniform(0.004, 0.011),
-                       s_max=rng.uniform(0.80, 1.0), wf=rng.uniform(0.92, 1.05),
-                       texture="straight" if rng.random() < 0.60 else "wavy", rows=16,
-                       jr=0.0024, jt=0.0022, tint_mean=rng.uniform(0.31, 0.41), roll=rng.uniform(-0.14, 0.14))
-        # outer (2, more lift, flare, roll & variation)
-        for oi in range(2):
-            texture = "wisps" if rng.random() < 0.10 else ("straight" if rng.random() < 0.5 else "wavy")
-            wf = rng.uniform(0.72, 0.94) if texture != "wisps" else rng.uniform(0.95, 1.15)
+        # base (closes gaps and covers the scalp cap)
+        base_sbs = (-1.0, 1.0) if P["base_n"] >= 2 else (0.0,)
+        for sb in base_sbs:
+            lower_card(0.002 + rng.uniform(0, 0.003), rng.uniform(0.002, 0.007), sb * rng.uniform(0.003, 0.007),
+                       s_max=rng.uniform(0.84, 1.0), wf=rng.uniform(1.06, 1.16) if P["base_n"] < 2 else rng.uniform(1.02, 1.10),
+                       texture="straight" if rng.random() < 0.66 else "wavy",
+                       rows=RS(18), jr=0.0018, jt=0.0018, tint_mean=0.27 + rng.uniform(0.0, 0.03), roll=rng.uniform(-0.08, 0.08))
+        # body
+        sb_list = (-1.0, 0.0, 1.0) if P["body_n"] >= 3 else ((-1.0, 1.0) if P["body_n"] == 2 else (0.0,))
+        for sb0 in sb_list:
+            sb = sb0 + rng.uniform(-0.25, 0.25)
+            lower_card(0.004 + rng.uniform(0, 0.007), rng.uniform(0.006, 0.016), sb * rng.uniform(0.006, 0.011),
+                       s_max=rng.uniform(0.80, 1.0), wf=rng.uniform(0.96, 1.08) if P["body_n"] < 3 else rng.uniform(0.92, 1.04),
+                       texture="straight" if rng.random() < 0.58 else "wavy", rows=RS(18), width_factor=0.215 if P["body_n"] < 3 else 0.205,
+                       jr=0.0024, jt=0.0022, tint_mean=rng.uniform(0.31, 0.42), roll=rng.uniform(-0.15, 0.15))
+        # outer
+        for oi in range(P["outer_n"]):
+            texture = "wisps" if rng.random() < 0.08 else ("straight" if rng.random() < 0.5 else "wavy")
+            wf = rng.uniform(0.76, 0.94) if texture != "wisps" else rng.uniform(0.95, 1.15)
             lower_card(rng.uniform(0.008, 0.018), rng.uniform(0.012, 0.026), rng.uniform(-0.012, 0.012),
-                       s_max=rng.uniform(0.70, 1.0), wf=wf, texture=texture, rows=14,
-                       jr=0.0032, jt=0.0028, tint_mean=rng.uniform(0.35, 0.47),
+                       s_max=rng.uniform(0.70, 1.0), wf=wf, texture=texture, rows=RS(16),
+                       jr=0.0032, jt=0.0028, tint_mean=rng.uniform(0.36, 0.48),
                        wave_extra=rng.uniform(0.0015, 0.0045), roll=rng.uniform(-0.22, 0.22))
-        # hero clump on every guide (breaks the silhouette & adds outer volume)
-        lower_card(rng.uniform(0.012, 0.022), rng.uniform(0.014, 0.030), rng.uniform(-0.014, 0.014),
-                   s_max=rng.uniform(0.80, 1.0), wf=rng.uniform(0.70, 0.88),
-                   texture="straight" if rng.random() < 0.52 else "wavy", rows=15,
-                   jr=0.0040, jt=0.0036, tint_mean=rng.uniform(0.39, 0.51),
-                   wave_extra=rng.uniform(0.002, 0.0055), roll=rng.uniform(-0.26, 0.26))
+        # hero clump
+        if P["hero"]:
+            lower_card(rng.uniform(0.012, 0.022), rng.uniform(0.014, 0.030), rng.uniform(-0.014, 0.014),
+                       s_max=rng.uniform(0.80, 1.0), wf=rng.uniform(0.78, 0.94) if lod > 0 else rng.uniform(0.72, 0.86),
+                       texture="straight" if rng.random() < 0.50 else "wavy", rows=RS(16),
+                       jr=0.0040, jt=0.0036, tint_mean=rng.uniform(0.40, 0.52),
+                       wave_extra=rng.uniform(0.002, 0.0055), roll=rng.uniform(-0.26, 0.26))
         # thin wisps accent
-        if gi % 2 == 0:
+        if P["wisp"]:
             lower_card(rng.uniform(0.006, 0.016), rng.uniform(0.020, 0.040), rng.uniform(-0.016, 0.016),
-                       s_max=rng.uniform(0.62, 0.95), wf=rng.uniform(1.0, 1.25), texture="wisps", rows=11,
-                       jr=0.004, jt=0.003, tint_mean=rng.uniform(0.40, 0.54), wave_extra=rng.uniform(0.002, 0.005),
-                       roll=rng.uniform(-0.35, 0.35), width_factor=0.25)
+                       s_max=rng.uniform(0.62, 0.95), wf=rng.uniform(1.0, 1.25), texture="wisps", rows=RS(10),
+                       jr=0.004, jt=0.003, tint_mean=rng.uniform(0.42, 0.56), wave_extra=rng.uniform(0.002, 0.005),
+                       roll=rng.uniform(-0.35, 0.35), width_factor=0.22)
 
-    # ================================================================== top sweep
-    if with_top:
+    # ================================================================== top sweep (shingled)
+    if with_top and P["top"]:
         for g in make_top_guides(prng):
             Sg = g["Sg"]
-            for ci in range(9):
-                s_max = 0.97 if ci == 0 else float(rng.uniform(0.55, 0.93))
-                rows = 12
-                s = np.linspace(0.0, s_max, rows)
-                P = _interp3(g["P"], Sg, s)
-                N = _norm(_interp3(g["N"], Sg, s))
-                E = _norm(_interp3(g["E"], Sg, s))
-                q = s / max(s_max, 1e-6)
-                e_off = (rng.uniform(-0.0055, 0.0055) if ci else rng.uniform(-0.002, 0.002)) + rng.uniform(-0.003, 0.003) * q
-                n_off = rng.uniform(0.0006, 0.0028) + rng.uniform(0.0008, 0.0028) * q
-                if ci == 0:
-                    n_off = rng.uniform(0.0004, 0.0010) + rng.uniform(0.0005, 0.0015) * q
-                if ci in (3, 6):
-                    n_off = n_off * 0.55
-                p1 = float(rng.uniform(0, TWO_PI))
-                jitter = 0.0008 * np.sin(TWO_PI * 1.4 * s + p1) * smoothstep(0.03, 0.2, s)
-                Pc = P + (e_off + jitter)[:, None] * E + n_off[:, None] * N
-                Tc = _norm(np.gradient(Pc, axis=0))
-                Nc = N
-                if ci >= 2:
-                    roll = rng.uniform(-0.14, 0.14)
+            for s0_lo, s0_hi, sp_lo, sp_hi, ncards, lift_lo, lift_hi in P["top_spec"]:
+                for ci in range(ncards):
+                    s0 = float(rng.uniform(s0_lo, s0_hi)) if s0_hi > s0_lo else 0.0
+                    s1 = min(0.985, s0 + float(rng.uniform(sp_lo, sp_hi)))
+                    if s1 - s0 < 0.18:
+                        s1 = min(0.99, s0 + 0.18)
+                    rows = max(6, int(round((12 * (s1 - s0) + 4) * rm)))
+                    s = np.linspace(s0, s1, rows)
+                    Pp = _interp3(g["P"], Sg, s)
+                    N = _norm(_interp3(g["N"], Sg, s))
+                    E = _norm(_interp3(g["E"], Sg, s))
+                    q = (s - s0) / max(s1 - s0, 1e-6)
+                    e_off = rng.uniform(-0.0055, 0.0055) + rng.uniform(-0.0025, 0.0025) * q
+                    n_off = rng.uniform(lift_lo, lift_hi) + rng.uniform(0.0006, 0.0024) * q
+                    p1 = float(rng.uniform(0, TWO_PI))
+                    jitter = 0.0007 * np.sin(TWO_PI * 1.3 * q + p1) * smoothstep(0.05, 0.25, q)
+                    Pc = Pp + (e_off + jitter)[:, None] * E + n_off[:, None] * N
+                    Tc = _norm(np.gradient(Pc, axis=0))
+                    roll = rng.uniform(-0.16, 0.16)
                     ca, sa = math.cos(roll), math.sin(roll)
                     Nc = _norm(N * ca - _norm(np.cross(Tc, N)) * sa)
-                Sc = _norm(np.cross(Tc, Nc))
-                arc = float(np.linalg.norm(np.diff(Pc, axis=0), axis=1).sum())
-                texture = "straight" if rng.random() < 0.55 else "wavy"
-                w_mid = arc * 0.118 * (1.0 if ci == 0 else rng.uniform(0.84, 1.0))
-                prof = card_width_profile(q)
-                tint = _card_tint(rng, 0.27 if ci == 0 else float(rng.uniform(0.30, 0.42)))
-                cards[texture].add(Pc, Nc, Sc, w_mid * prof, w_mid * 0.16, (0.04, 0.96), (0.02, 0.985), bool(rng.integers(0, 2)), tint)
+                    Sc = _norm(np.cross(Tc, Nc))
+                    arc = float(np.linalg.norm(np.diff(Pc, axis=0), axis=1).sum())
+                    texture = "straight" if rng.random() < 0.55 else "wavy"
+                    w_mid = arc * rng.uniform(0.17, 0.21) * (1.18 if lod > 0 else 1.0)
+                    prof = card_width_profile(q)
+                    tint = _card_tint(rng, 0.28 if s0 == 0.0 else float(rng.uniform(0.31, 0.44)))
+                    cards[texture].add(Pc, Nc, Sc, w_mid * prof, w_mid * 0.13, (0.04, 0.96), (0.02, 0.985), bool(rng.integers(0, 2)), tint)
 
     # ================================================================== fringe (curtain under the braid)
-    if with_fringe:
+    if with_fringe and P["fringe_n"] > 0:
         for side in (-1.0, 1.0):
-            for i in range(14):
+            for i in range(P["fringe_n"]):
                 phi0 = side * float(rng.uniform(0.18, 0.44))
                 z0 = ZC + 0.004 + float(rng.uniform(-0.002, 0.002))
                 Lf = float(rng.uniform(0.065, 0.105))
@@ -631,11 +673,11 @@ def build_all(scene=None, seed=771, verbose=True, tex_sources=None, with_braid=T
                 wf = float(rng.uniform(0.8, 1.4))
                 wp = float(rng.uniform(0, TWO_PI))
                 off0 = float(rng.uniform(0.0060, 0.0095))
-                rows = 12
+                rows = RS(12)
                 t = np.linspace(0.0, 1.0, rows)
                 z = z0 - Lf * (0.55 * t + 0.45 * t ** 1.25)
                 phi = phi0 + sweep * smoothstep(0.10, 1.0, t) + wamp * np.sin(TWO_PI * wf * t + wp) * t
-                cl = off0 + 0.0015 * np.sin(np.pi * t) + 0.0018 * t
+                cl = off0 + 0.0015 * np.sin(np.pi * t) + 0.0016 * t
                 Pc = surf_base(phi, z, cl)
                 Tc = _norm(np.gradient(Pc, axis=0))
                 Rh = _norm(np.stack([Pc[:, 0] - HX, Pc[:, 1] - HY, np.zeros(len(Pc))], axis=-1))
@@ -644,13 +686,13 @@ def build_all(scene=None, seed=771, verbose=True, tex_sources=None, with_braid=T
                 arc = float(np.linalg.norm(np.diff(Pc, axis=0), axis=1).sum())
                 r = rng.random()
                 texture = "straight" if r < 0.35 else ("wavy" if r < 0.75 else "wisps")
-                w_mid = arc * (0.26 if texture != "wisps" else 0.30)
+                w_mid = arc * (0.26 if texture != "wisps" else 0.30) * (1.15 if lod > 0 else 1.0)
                 prof = card_width_profile(t)
                 cards[texture].add(Pc, Nc, Sc, w_mid * prof, w_mid * 0.06, (0.04, 0.96), (0.02, 0.985), bool(rng.integers(0, 2)), _card_tint(rng, float(rng.uniform(0.35, 0.47))))
 
         # inner face-framing cards along the opening edges
         for side in (-1.0, 1.0):
-            for i in range(5):
+            for i in range(P["framing_n"]):
                 phi0 = side * float(rng.uniform(0.60, 0.72))
                 z0 = ZC - 0.006 + float(rng.uniform(-0.003, 0.003))
                 Lt = float(rng.uniform(0.17, 0.23))
@@ -659,7 +701,7 @@ def build_all(scene=None, seed=771, verbose=True, tex_sources=None, with_braid=T
                 wcyc = float(rng.uniform(1.0, 1.4))
                 wp = float(rng.uniform(0, TWO_PI))
                 off0 = float(rng.uniform(0.0025, 0.0055))
-                rows = 13
+                rows = RS(13)
                 t = np.linspace(0.0, 1.0, rows)
                 z = z0 - Lt * t
                 env = smoothstep(0.04, 0.20, t)
@@ -672,12 +714,12 @@ def build_all(scene=None, seed=771, verbose=True, tex_sources=None, with_braid=T
                 Sc = _norm(np.cross(Tc, Nc))
                 arc = float(np.linalg.norm(np.diff(Pc, axis=0), axis=1).sum())
                 texture = "straight" if rng.random() < 0.55 else "wavy"
-                w_mid = arc * 0.15
+                w_mid = arc * 0.15 * (1.2 if lod > 0 else 1.0)
                 prof = card_width_profile(t)
                 cards[texture].add(Pc, Nc, Sc, w_mid * prof, w_mid * 0.055, (0.04, 0.96), (0.02, 0.985), bool(rng.integers(0, 2)), _card_tint(rng, float(rng.uniform(0.36, 0.49))))
 
     # ================================================================== face-framing tendrils
-    for k in range(14):
+    for k in range(P["tendril_n"]):
         side = -1.0 if k % 2 == 0 else 1.0
         phi0 = side * float(rng.uniform(0.62, 1.0))
         z0 = ZC - 0.008 + float(rng.uniform(-0.004, 0.004))
@@ -687,7 +729,7 @@ def build_all(scene=None, seed=771, verbose=True, tex_sources=None, with_braid=T
         wcyc = float(rng.uniform(1.0, 1.5))
         wp = float(rng.uniform(0, TWO_PI))
         off0 = float(rng.uniform(0.004, 0.010))
-        rows = 12
+        rows = RS(13)
         t = np.linspace(0.0, 1.0, rows)
         z = z0 - Lt * t
         env = smoothstep(0.05, 0.22, t)
@@ -700,18 +742,18 @@ def build_all(scene=None, seed=771, verbose=True, tex_sources=None, with_braid=T
         Sc = _norm(np.cross(Tc, Nc))
         arc = float(np.linalg.norm(np.diff(Pc, axis=0), axis=1).sum())
         texture = "wisps" if rng.random() < 0.55 else "straight"
-        w_mid = arc * (0.20 if texture == "wisps" else 0.185)
+        w_mid = arc * (0.20 if texture == "wisps" else 0.185) * (1.15 if lod > 0 else 1.0)
         prof = card_width_profile(t)
         cards[texture].add(Pc, Nc, Sc, w_mid * prof, w_mid * 0.055, (0.04, 0.96), (0.02, 0.985), bool(rng.integers(0, 2)), _card_tint(rng, float(rng.uniform(0.36, 0.49))))
 
     # ================================================================== baby hairs
-    for k in range(32):
+    for k in range(P["baby_n"]):
         side = -1.0 if k % 2 == 0 else 1.0
         phi0 = side * float(rng.uniform(0.20, 0.82))
         z0 = HZ + float(rng.uniform(0.044, 0.068))
         sweep = side * float(rng.uniform(0.08, 0.28))
         drop = float(rng.uniform(0.011, 0.030))
-        rows = 7
+        rows = RS(7)
         t = np.linspace(0.0, 1.0, rows)
         z = z0 - drop * t
         phi = phi0 + sweep * (t ** 1.25)
@@ -727,7 +769,7 @@ def build_all(scene=None, seed=771, verbose=True, tex_sources=None, with_braid=T
         cards[texture].add(Pc, Nc, Sc, w_mid * (0.92 - 0.25 * t), w_mid * 0.05, (0.04, 0.96), (0.02, 0.985), bool(rng.integers(0, 2)), _card_tint(rng, float(rng.uniform(0.38, 0.52))))
 
     # ================================================================== flyaway wisps
-    for k in range(34):
+    for k in range(P["fly_n"]):
         phi0 = float(rng.uniform(0.80, TWO_PI - 0.80))
         z0 = HZ + float(rng.uniform(0.06, 0.62)) * RZ
         off0 = float(rng.uniform(0.012, 0.032))
@@ -737,7 +779,7 @@ def build_all(scene=None, seed=771, verbose=True, tex_sources=None, with_braid=T
         wp = float(rng.uniform(0, TWO_PI))
         outw = float(rng.uniform(0.014, 0.038))
         drift = float(rng.uniform(-0.3, 0.3))
-        rows = 9
+        rows = RS(9)
         t = np.linspace(0.0, 1.0, rows)
         z = z0 - Lf * t
         phi = phi0 + drift * t + 0.05 * np.sin(TWO_PI * wf * 0.6 * t + wp) * t
@@ -749,12 +791,12 @@ def build_all(scene=None, seed=771, verbose=True, tex_sources=None, with_braid=T
         Sc = _norm(np.cross(Tc, Nc))
         arc = float(np.linalg.norm(np.diff(Pc, axis=0), axis=1).sum())
         w_mid = max(0.007, arc * 0.17)
-        cards["wisps"].add(Pc, Nc, Sc, w_mid * (1.0 - 0.35 * t), w_mid * 0.05, (0.0, 1.0), (0.0, 0.985), bool(rng.integers(0, 2)), _card_tint(rng, float(rng.uniform(0.42, 0.57))))
+        cards["wisps"].add(Pc, Nc, Sc, w_mid * (1.0 - 0.35 * t) if rows > 2 else w_mid * 0.8, w_mid * 0.05, (0.0, 1.0), (0.0, 0.985), bool(rng.integers(0, 2)), _card_tint(rng, float(rng.uniform(0.42, 0.57))))
 
     # ================================================================== braid
-    if with_braid:
+    if with_braid and P["braid"]:
         core_mat = make_solid_material("FS Cards · Braid Core", (0.020, 0.0075, 0.004), rough=0.55, spec=0.3)
-        add_braid(cards, rng, coll, core_mat)
+        add_braid(cards, rng, coll, core_mat, rows_twist=P["braid_twist"], n_wisps=P["braid_wisps"], core_res=P["core_res"])
 
     # ================================================================== build meshes
     objs = {}
@@ -772,13 +814,39 @@ def build_all(scene=None, seed=771, verbose=True, tex_sources=None, with_braid=T
     return dict(objects=objs, cards=total_cards, tris=total_tris)
 
 
+def build_lods(scene, seed=771, lods=(1, 2), prefix="Card Wig · LOD", tex_sources=None):
+    """Create hidden LOD collections (LOD1 mid, LOD2 far) next to the main wig."""
+    results = {}
+    for lod in lods:
+        name = f"{prefix}{lod}"
+        old = bpy.data.collections.get(name)
+        if old is not None:
+            for o in list(old.objects):
+                bpy.data.objects.remove(o, do_unlink=True)
+            bpy.data.collections.remove(old)
+        coll = bpy.data.collections.new(name)
+        scene.collection.children.link(coll)
+        res = build_all(scene, seed=seed, verbose=False, tex_sources=tex_sources, lod=lod, coll=coll, clear=False)
+        coll.hide_render = True
+        coll.hide_viewport = True
+        results[lod] = {"cards": res["cards"], "tris": res["tris"], "collection": name}
+    return results
+
+
 def boost_hair_lights(scene=None):
     """Raise the salon rim/kicker lights so card sheen reads (optional)."""
     scene = scene or bpy.context.scene
-    for name, energy in (("Light · Hair Kicker", 170.0), ("Light · Hair Rim Right", 96.0), ("Light · Rim Hair", 112.0)):
+    for name, energy in (("Light · Hair Kicker", 290.0), ("Light · Hair Rim Right", 170.0), ("Light · Rim Hair", 190.0)):
         ob = scene.objects.get(name)
         if ob is not None and ob.type == "LIGHT":
             ob.data.energy = energy
+    try:
+        scene.eevee.use_raytracing = False
+        scene.eevee.taa_samples = 64
+        scene.eevee.taa_render_samples = 64
+        scene.eevee.use_shadow_jitter_viewport = False
+    except Exception:
+        pass
 
 
 def main(argv=None):
@@ -792,6 +860,7 @@ def main(argv=None):
     ap.add_argument("--lights", action="store_true", help="raise the salon hair rim/kicker lights")
     ap.add_argument("--save", default="", help="save the .blend to this path")
     ap.add_argument("--stats", default="", help="write build stats as JSON")
+    ap.add_argument("--lods", action="store_true", help="also build hidden LOD1/LOD2 collections for crowds")
     args = ap.parse_args(argv)
 
     scene = bpy.context.scene
@@ -799,6 +868,10 @@ def main(argv=None):
     if args.lights:
         boost_hair_lights(scene)
     stats = {"cards": res["cards"], "tris": res["tris"], "objects": {k: len(o.data.polygons) for k, o in res["objects"].items()}, "seed": args.seed}
+    if args.lods:
+        stats["lods"] = build_lods(scene, seed=args.seed)
+        for lod_key, lres in stats["lods"].items():
+            print(f"[card-wig] LOD{lod_key}: {lres['cards']} cards, {lres['tris']} triangles ({lres['collection']}, hidden)")
     if args.stats:
         Path(args.stats).write_text(json.dumps(stats, indent=2) + "\n", encoding="utf-8")
     if args.save:

@@ -1,4 +1,4 @@
-# Fiber Studio · Technical Specification (v0.6.0)
+# Fiber Studio · Technical Specification (v0.7.0)
 
 ## 1. Coordinate space
 
@@ -184,10 +184,10 @@ Preset thickness overrides (v0.5.0): `brow_natural` 0.0082 / tip_ratio 0.34; `br
 
 Hair preset overrides (v0.5.0): `hair_lock_wavy` and `hair_lock_straight` use `cell.height = 4096`, auburn colors (`#24110b` → `#75371f`), `root_thickness = 0.00105`, `count = 240 / 230`, `clump_count = 5 / 4`, `points = 40`, richer waves; `hair_wisps` and `hair_baby` use the same palette and finer strands at 512×2048.
 
-Card presets (v0.6.0, 1024×4096):
+Card presets (v0.7.0, 1024×4096):
 
-- `hair_clump_straight` / `hair_clump_wavy`: 66 / 62 strands with `root_thickness = 0.0024` (bolder, readable strands), 5 / 4 converging sub-clumps (`clump_strength = 0.52 / 0.50`), strong whole-lock taper (`lock_taper = 0.78 / 0.72`, power 1.9 / 1.8), `length = 0.90` with `length_random = 0.24 / 0.22` for feathered tips, and wave `amp 0.008` (0.75 cycles) / `amp 0.020` (1.15 cycles); `root_fade = 0.010`, `tip_fade = 0.06`.
-- `hair_braid_band`: 18 thick strands (`root_thickness = 0.0072`), no taper, no root/tip fade, integer wave cycles (2.0, no phase jitter) so the full texture tiles vertically along a strand ribbon.
+- `hair_clump_straight` / `hair_clump_wavy`: 156 / 144 fine strands (`root_thickness = 0.00135`), 6 / 5 converging sub-clumps (`clump_strength = 0.48`, `clump_pow = 1.5`), strong whole-lock taper (`lock_taper = 0.62 / 0.58`, power 1.85 / 1.80), `length = 0.93` with `length_random = 0.18` and edge-shorter length profile for feathered tips, `tip_ratio = 0.22`, 12 strays; wave `amp 0.006` (0.65 cycles, jitter 0.30) / `amp 0.015` (1.08 cycles, jitter 0.32); `root_fade = 0.012`, `tip_fade = 0.06`.
+- `hair_braid_band`: 64 strands (`root_thickness = 0.0021`), no taper, no root/tip fade, integer wave cycles (2.0, no phase jitter) so the full texture tiles vertically along a strand ribbon.
 
 ## 4. Atlas (`fiber_studio.atlas/1`)
 
@@ -234,20 +234,21 @@ Card presets (v0.6.0, 1024×4096):
 | `build-all` (16 variants + 3 atlases + raster preview cache) | ≈8–10 min with 4K hair/card presets | Cycles |
 | Raster engine (draft/preview): lash 512 ss=2 / hair 2048 ss=2 | ~1.2–1.8 s / ~2.7–4.2 s | not for production |
 | Tests: `test_engine.py` (~4.5 s, raster) + `test_cycles.py` (~8 s, Cycles) | ~13 s | `test_cycles.py` skips if Blender is missing |
-| Card wig build (659 cards, 33,340 tris, geometry only) | < 1 s | `studio/build_card_wig.py`; sweeps cards on the baked presets |
+| Card wig build (LOD0 821 cards / 43,496 tris + LOD1 14,928 + LOD2 6,240, geometry only) | < 1 s | `studio/build_card_wig.py --lods`; sweeps cards on the baked presets |
 
 `bake_height` in the add-on: 256 / 512 / 1024 / 2048 / 4096. In Cycles the cost is driven by rendered area at 2× and 16 samples per emission pass; the low-resolution AO pass is negligible.
 
-## 7. Card wig builder (v0.6.0)
+## 7. Card wig builder (v0.7.0)
 
 `studio/build_card_wig.py` builds the salon showcase wig as a pure hair-card asset (no curves):
 
-- **Budget**: 659 cards, 33,340 triangles, 0 strand curves — 314 straight, 211 wavy, 106 wisps, 25 baby cards, 3 braided-crown ribbon cards, plus a 576-vertex braid core and a 1,568-vertex dark scalp cap.
+- **Budget (LOD0)**: 821 cards, 43,496 triangles, 0 strand curves — 369 straight, 296 wavy, 132 wisps, 21 baby cards, 3 braided-crown ribbon cards, plus a 576-vertex braid core and a 2,872-tri dark scalp cap.
+- **LODs** (`--lods`, same seed): LOD1 = 417 cards / 14,928 tris; LOD2 = 223 cards / 6,240 tris. Each LOD reduces base/body/outer counts, rows, shingle rows, fringe/framing/tendrils/baby/flyaways, braid rows per twist and cap/core resolution.
 - **Guide flow**: 44 lower-hair guides around the head (`phi` 0.56 … 2π−0.56), 26 top-sweep guides from a centre parting to the braid, fringe and face-framing guides; the mannequin frame is `HX, HY, HZ = −0.30, 0.03, 1.17`, radii `0.078, 0.093, 0.116`, braid ring at `ZC = HZ + 0.074`.
-- **Card ribbon**: 3 vertices across (left, centre bulged outward, right), 7–17 rows, leaf width profile `0.40 + 0.60·smoothstep(0, 0.32, q)·(1 − 0.36·smoothstep(0.60, 1, q))`, root→tip UVs (u 0.04–0.96, v 0.02–0.985) and a per-card `tint` vertex colour.
-- **Layers**: base (1 card/guide), body (2), outer (2), hero clump (1), thin wisp accent (½ guides), top sweep (7 cards/guide), fringe (14/side), inner face-framing (5/side), face-framing tendrils (14), baby hairs (32), flyaways (34), braid (3 tiling ribbon cards along 15-twist helical ropes + 18 wispy flyaways).
-- **Material** (`FS Cards · <key>`): base colour = `color` × card `tint` × pigment `(0.70, 1.00, 1.06)` × AO remapped to 0.18–1.0; alpha = `alpha > 0.38` (masked alpha-test); roughness 0.36–0.09 from `specular`; normal map strength 0.80; tangent = UV tangent frame combined with the decoded `tangent` map; Anisotropic 0.93, Coat 0.10 (roughness 0.12), Specular IOR Level 0.75, IOR 1.45. The braid uses the same maps with `REPEAT` extension and v = arc length / tile length.
-- **Rebuild**: `blender -b studio/salon_showcase.blend --python studio/build_card_wig.py -- --lights --save studio/salon_showcase.blend`; breakdown sheet in `docs/card-wig-breakdown.png`.
+- **Card ribbon**: 3 vertices across (left, centre bulged 10–13 % of width outward, right), 16–18 rows on lower hair (9–14 on crown/fringe), leaf width profile `0.40 + 0.60·smoothstep(0, 0.32, q)·(1 − 0.36·smoothstep(0.60, 1, q))`, root→tip UVs (u 0.04–0.96, v 0.02–0.985) and a per-card `tint` vertex colour.
+- **Layers**: base (2 cards/guide), body (3), outer (2), hero clump (1), thin wisp accent (1), shingled top sweep (root + mid + near-braid rows: 4 + 4 + 3 cards/guide), fringe (14/side), inner face-framing (5/side), face-framing tendrils (14), baby hairs (32), flyaways (34), braid (3 tiling ribbon cards along 15-twist helical ropes at 16 rows/twist + 18 wispy flyaways).
+- **Material** (`FS Cards · <key>`): base colour = `color` × card `tint` × pigment `(0.70, 1.00, 1.06)` × AO remapped to 0.18–1.0; alpha = `alpha > 0.38` (masked alpha-test); roughness 0.34–0.07 from `specular`; normal map strength 0.80; tangent = UV tangent frame combined with the decoded `tangent` map; Anisotropic 0.93, Coat 0.20 (roughness 0.12), Specular IOR Level 0.75, IOR 1.45. The braid uses the same maps with `REPEAT` extension and v = arc length / tile length.
+- **Rebuild**: `blender -b studio/salon_showcase.blend --python studio/build_card_wig.py -- --lights --lods --save studio/salon_showcase.blend`; sheets in `docs/card-wig-breakdown.png` and `docs/card-wig-lods.png`; research/roadmap in `docs/next-gen-hair.md`.
 
 ## 8. Pending / future
 

@@ -6,7 +6,7 @@ Fiber Studio is a self-contained toolchain for creating game-ready hair textures
 
 - a **Python engine** that generates hair strands procedurally (lashes, brows, hair locks) and bakes **13 coherent PBR maps** from a real Cycles render of native Blender hair curves;
 - a **Blender 5.x add-on** with a card-based study scene, live parameter sliders, instant CPU previews, selective map export and atlas baking;
-- a **100% hair-card salon showcase**: a 659-card wig on a mannequin (33,340 triangles, zero strand curves, braided crown, alpha-tested 4K card maps), lash display, brow palette and serum bottle — plus a **card wig builder** (`studio/build_card_wig.py`) that rebuilds it from Fiber Studio textures.
+- a **100% hair-card salon showcase**: an 821-card wig on a mannequin (43,496 triangles at LOD0, zero strand curves, braided crown, alpha-tested 4K card maps) with built-in **LOD1 (14.9k tris) and LOD2 (6.2k tris)** tiers, lash display, brow palette and serum bottle — plus a **card wig builder** (`studio/build_card_wig.py`) that rebuilds it from Fiber Studio textures.
 
 No paid add-ons, no external services, no subscriptions. Everything runs with Blender and NumPy.
 
@@ -26,8 +26,8 @@ No paid add-ons, no external services, no subscriptions. Everything runs with Bl
 - **Deterministic:** same recipe + seed ⇒ byte-identical PNGs.
 - **Atlas packing:** 2K atlases for lashes, brows and hair with `_layout.json` (pixel rects + UVs) ready for cards.
 - **Fast preview vs. final quality:** the add-on’s live card preview uses a fast analytic CPU rasterizer (~0.4 s); final bakes use Cycles hair curves.
-- **Game-ready card showcase:** the salon wig is built only from cards — 659 cards, 33,340 triangles, 0 strand curves — using five 4K texture sets, alpha-tested cards, per-card vertex tint and flow-driven anisotropic highlights. See [Card wig builder](#card-wig-builder-game-ready).
-- **16 ready-made presets** (5 lash, 4 brow, 7 hair) and 3 atlases: 4K locks, dedicated **card clump presets** (`hair_clump_straight`, `hair_clump_wavy`), a **tiling braid band** (`hair_braid_band`) and 2K wisps/baby hairs.
+- **Game-ready card showcase with LODs:** the salon wig is built only from cards — **821 cards, 43,496 tris (LOD0)**, **417 / 14,928 (LOD1)**, **223 / 6,240 (LOD2)**, 0 strand curves — using five 4K texture sets, leaf-profile ribbons, shingled crown, alpha-tested cards, per-card vertex tint and flow-driven anisotropic highlights. See [Card wig builder](#card-wig-builder-game-ready) and [`docs/next-gen-hair.md`](docs/next-gen-hair.md) for the AAA benchmark research and roadmap.
+- **16 ready-made presets** (5 lash, 4 brow, 7 hair) and 3 atlases: 4K locks, fine **card clump presets** (156/144 strands, 6/5 converging sub-clumps, feathered tips), a **tiling braid band** (`hair_braid_band`, 64 strands) and 2K wisps/baby hairs.
 - **Blender-native add-on UI:** native preset list, sliders, tooltips, export checklist, collapsible advanced/export/help panels.
 
 ## Repository layout
@@ -76,7 +76,7 @@ fiber_studio/
 
 ## Install the add-on
 
-1. Build or use the bundled extension: `dist/fiber_studio-0.6.0.zip`.
+1. Build or use the bundled extension: `dist/fiber_studio-0.7.0.zip`.
 2. In Blender: **Edit → Preferences → Extensions → Install from Disk…** and choose the zip.
 3. In the add-on preferences set the **Fiber Studio folder** to this repository (for example `/path/to/fiber-studio`). The add-on also reads `FIBER_STUDIO_ROOT` from the environment. If you launch the add-on directly from the repository (`addon/fiber_studio` on `sys.path`), it detects the repository root automatically.
 4. Open `studio/fiber_studio.blend`. In the 3D Viewport press `N` and open the **Fiber Studio** tab. Use `Numpad 0` for the camera view and `Z → Rendered` to see the card.
@@ -103,21 +103,24 @@ The salon wig is **not** rendered with strand hair. It is a pure hair-card asset
 
 | Metric | Value |
 |---|---|
-| Cards | **659** (314 straight, 211 wavy, 106 wisps, 25 baby, 3 braid strand ribbons) |
-| Triangles | **33,340** (within the 20k–60k triangle hero-hair budget; NPC cards typically use 5k–15k) |
+| Cards (LOD0) | **821** (369 straight, 296 wavy, 132 wisps, 21 baby, 3 braid strand ribbons) |
+| Triangles | **43,496** LOD0 (hero budget 20k–60k) · **14,928** LOD1 (gameplay, 417 cards) · **6,240** LOD2 (crowd/far, 223 cards) |
 | Strand curves in the render | **0** |
-| Texture sets | 5 UV-mapped 4K sets: `hair_clump_straight`, `hair_clump_wavy`, `hair_wisps`, `hair_baby`, `hair_braid_band` |
-| Geometry | 3-vertex-wide leaf-profile cards with outward bulge, per-card vertex tint, root→tip UVs; braided crown of 3 tiling strand ribbons over a 576-vertex core; dark scalp cap |
-| Shading | Alpha-tested coverage, per-card tint × AO, specular-derived roughness, tangent-space normals, flow/`tangent`-map anisotropy, light coat; game-equivalent masked materials |
+| Texture sets | 5 UV-mapped 4K sets: `hair_clump_straight` (156 strands), `hair_clump_wavy` (144), `hair_wisps`, `hair_baby`, `hair_braid_band` (64 tiling strands) |
+| Geometry | 3-vertex-wide leaf-profile cards with outward bulge (narrow roots, tapered tips), **shingled crown layers**, 16–18 rows per card, per-card vertex tint, root→tip UVs; braided crown of 3 tiling strand ribbons (16 rows/twist) over a 576-vertex core; dark scalp cap |
+| Shading | Alpha-tested coverage (`alpha > 0.38`), per-card tint × AO, specular-derived roughness (0.34→0.07), tangent-space normals, flow/`tangent`-map anisotropy, coat 0.20; game-equivalent masked materials |
+| Viewport | EEVEE settings in the scene disable raytracing/noise; dithering still stipples at low samples — use Cycles (Rendered) for final look-dev |
 
 Rebuild it on the salon scene (needs the baked `library/`):
 
 ```bash
-blender -b studio/salon_showcase.blend --python studio/build_card_wig.py -- --lights --save studio/salon_showcase.blend
-# options: --seed 771  --no-braid  --no-fringe  --no-top  --stats build.json
+blender -b studio/salon_showcase.blend --python studio/build_card_wig.py -- --lights --lods --save studio/salon_showcase.blend
+# options: --seed 771  --lods  --no-braid  --no-fringe  --no-top  --stats build.json
 ```
 
-The builder removes every strand curve and old card layer, then generates the guide-flow cards around the mannequin ellipsoid (`HX, HY, HZ`, `RX, RY, RZ` at the top of the script — change them or the guide functions for another head). Earlier 0.5.0 showcase renders used 24,564 Cycles hair curves; 0.6.0 replaces them completely with the card asset above. See [`docs/showcase-scene.md`](docs/showcase-scene.md) for the layer breakdown and shader notes.
+The builder removes every strand curve and old card layer, then generates the guide-flow cards around the mannequin ellipsoid (`HX, HY, HZ`, `RX, RY, RZ` at the top of the script — change them or the guide functions for another head). `--lods` adds hidden `Card Wig · LOD1` / `Card Wig · LOD2` collections driven by the same seed, so LOD switches keep the silhouette and flow. Earlier 0.5.0 showcase renders used 24,564 Cycles hair curves; 0.6.0 replaced them with cards and 0.7.0 refines strands, crown shingling, shading and LODs. See [`docs/showcase-scene.md`](docs/showcase-scene.md) for the layer breakdown and shader notes, [`docs/card-wig-lods.png`](docs/card-wig-lods.png) for the LOD chain, and [`docs/next-gen-hair.md`](docs/next-gen-hair.md) for the AAA benchmark research and roadmap.
+
+![Card wig LOD chain](docs/card-wig-lods.png)
 
 ## Command line
 
@@ -206,28 +209,28 @@ python3 docs/make_showcase.py           # 16-variant gallery + map detail sheet 
 blender -b --factory-startup --python studio/build_studio_blend.py
 blender -b studio/salon_showcase.blend --python studio/build_card_wig.py -- --lights --save studio/salon_showcase.blend
 python3 addon/build_zip.py              # builds dist/fiber_studio-<version>.zip
-blender --command extension validate dist/fiber_studio-0.6.0.zip
+blender --command extension validate dist/fiber_studio-0.7.0.zip
 # optional: bake a 4096 px card preset used by the builder
 python3 -m fiber_engine.cli bake hair_clump_wavy --height 4096
 ```
 
 ## Showcase scene
 
-`renders/` contains renders of a salon display built inside Blender: a card-only wavy wig on a mannequin (659 cards, 33,340 triangles, zero curves, braided crown, 4K card maps), a cream lash display with three lash strips, a blush brow palette with three brows, a serum bottle, walnut counter, marble slab and brass-rimmed mirror. See [`docs/showcase-scene.md`](docs/showcase-scene.md) for the asset breakdown, builder details, material wiring and cameras.
+`renders/` contains renders of a salon display built inside Blender: a card-only wavy wig on a mannequin (821 cards, 43,496 triangles at LOD0, LOD1/LOD2 collections in the `.blend`, zero curves, braided crown, 4K card maps), a cream lash display with three lash strips, a blush brow palette with three brows, a serum bottle, walnut counter, marble slab and brass-rimmed mirror. See [`docs/showcase-scene.md`](docs/showcase-scene.md) for the asset breakdown, builder details, material wiring and cameras.
 
 The demo `.blend` itself is not tracked because it references the generated `library/` textures; all source assets (recipes, add-on, engine, card wig builder, studio scene builder) are in this repository. Rebuild the baked library once with `build-all` (it bakes all 16 presets at the cell height stored in each recipe — including the three 4096 px card presets — plus the three 2K atlases), then run the card wig builder. `library/`, `studio/salon_showcase.blend` and third-party reference images under `docs/referencias/` are listed in `.gitignore`.
 
 ## Versioning
 
-Fiber Studio uses semantic versioning. Current version: **0.6.0**. See [`CHANGELOG.md`](CHANGELOG.md). Releases are tagged `vX.Y.Z`; each tag has an installable extension zip.
+Fiber Studio uses semantic versioning. Current version: **0.7.0**. See [`CHANGELOG.md`](CHANGELOG.md). Releases are tagged `vX.Y.Z`; each tag has an installable extension zip.
 
 ## Limitations and roadmap
 
 - The card wig builder is tuned to the salon mannequin’s head ellipsoid and one groom; it is a reference implementation for building card hair from Fiber Studio textures, not yet a general-purpose groom editor for arbitrary heads.
-- The card wig is a single LOD; LOD generation, texture packing and glTF/FBX/engine export are not automated yet. The braided crown uses three tiling strand ribbons (cards) over a dark core, not a full braided-card mesh.
-- Card edges seen at grazing angles can still read as thin sheets; more layered wisp cards or a dedicated anisotropic hair shader would close that gap further.
+- The card wig ships card LOD0/LOD1/LOD2; impostors, glTF/FBX/engine export and texture packing are not automated yet. The braided crown uses three tiling strand ribbons (cards) over a dark core, not a full braided-card mesh.
+- EEVEE viewport uses dithered alpha, which stipples at low samples; the scene disables EEVEE raytracing and raises TAA samples, but Cycles (Rendered) remains the reference look-dev view.
+- Grazing-angle card edges can still read as thin sheets and the crown lacks individual stray fibres; the dual-lobe hair shader, atlas/mip-alpha pipeline and optional strand tier for hero close-ups are planned in [`docs/next-gen-hair.md`](docs/next-gen-hair.md).
 - `specular` and `translucency` are derived masks, not physical render passes.
-- Roadmap: in-add-on card placement/grooming workspace, head-aware card builder, automatic LODs and atlas packing, glTF/FBX export, and Unreal/Unity material presets.
 
 ## License
 

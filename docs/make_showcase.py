@@ -114,7 +114,7 @@ def make_results():
 
     sheet = Image.new("RGB", (W, H), BG)
     dr = ImageDraw.Draw(sheet)
-    dr.text((pad, y_title), "Fiber Studio v0.6 · Example results (16 variants)", font=f_title, fill=TITLE)
+    dr.text((pad, y_title), "Fiber Studio v0.7 · Example results (16 variants)", font=f_title, fill=TITLE)
     dr.text((pad, y_title + 44), "Real Blender hair curves + Cycles · 2× supersampling · ray-traced clump AO · color + alpha previews over skin", font=f_sub, fill=DIM)
 
     # ---- lashes
@@ -165,7 +165,7 @@ def make_results():
         ("Baked with Cycles hair curves (2× supersampling)", True),
         ("and ray-traced clump-scale AO.", False),
         ("", False),
-        ("v0.6 card presets:", True),
+        ("v0.7 card presets:", True),
         ("hair_clump_straight · hair_clump_wavy", False),
         ("hair_braid_band (tiling, for braids/wraps)", False),
     ]
