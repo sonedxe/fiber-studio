@@ -1,0 +1,518 @@
+{
+  "schema": "fiber_studio.hair_lab_spec/1",
+  "notes": "Explicit, deterministic parameters for the Hair Lab v0.9 prototype (curl lock, hairline strip, braid segment on Elara's copy).",
+  "atlas": {
+    "size": [
+      2048,
+      2048
+    ],
+    "cells": {
+      "curl_a": {
+        "kind": "lock",
+        "aspect": 0.12,
+        "cell_h": 1536,
+        "rect": [
+          8,
+          8,
+          184,
+          1536
+        ],
+        "seed": 9001,
+        "shape": {
+          "count": 300,
+          "wave_amp": 0.01,
+          "wave_cycles": 0.85,
+          "clump_count": 6,
+          "clump_strength": 0.46,
+          "root_thickness": 0.0027,
+          "strays": 16
+        }
+      },
+      "curl_b": {
+        "kind": "lock",
+        "aspect": 0.13,
+        "cell_h": 1536,
+        "rect": [
+          200,
+          8,
+          200,
+          1536
+        ],
+        "seed": 9002,
+        "shape": {
+          "count": 285,
+          "wave_amp": 0.013,
+          "wave_cycles": 1.05,
+          "clump_count": 5,
+          "clump_strength": 0.44,
+          "root_thickness": 0.0026,
+          "wave_phase_jitter": 0.6,
+          "strays": 14
+        }
+      },
+      "bundle_a": {
+        "kind": "lock",
+        "aspect": 0.1,
+        "cell_h": 1536,
+        "rect": [
+          408,
+          8,
+          154,
+          1536
+        ],
+        "seed": 9003,
+        "shape": {
+          "count": 230,
+          "x_start": 0.07,
+          "x_end": 0.93,
+          "lock_taper": 0.24,
+          "lock_taper_pow": 1.6,
+          "clump_count": 4,
+          "clump_strength": 0.5,
+          "wave_amp": 0.0035,
+          "wave_cycles": 0.35,
+          "wave_phase_jitter": 0.45,
+          "lean_profile": [
+            [
+              0.0,
+              -1.2
+            ],
+            [
+              0.5,
+              0.0
+            ],
+            [
+              1.0,
+              1.2
+            ]
+          ],
+          "root_thickness": 0.0029,
+          "tip_ratio": 0.36,
+          "strays": 10,
+          "length": 0.97,
+          "length_profile": [
+            [
+              0.0,
+              0.72
+            ],
+            [
+              0.15,
+              0.9
+            ],
+            [
+              0.4,
+              0.98
+            ],
+            [
+              0.65,
+              1.0
+            ],
+            [
+              0.85,
+              0.94
+            ],
+            [
+              1.0,
+              0.8
+            ]
+          ],
+          "root_fade": 0.015
+        }
+      },
+      "hairline_a": {
+        "kind": "hairline",
+        "aspect": 1.9,
+        "cell_h": 640,
+        "rect": [
+          570,
+          8,
+          1216,
+          640
+        ],
+        "seed": 1001,
+        "params": {
+          "n_main": 660,
+          "n_baby": 220,
+          "n_edge": 110,
+          "thickness": 0.0024,
+          "n_clumps": 10,
+          "root_top": 0.42,
+          "tip_min": 0.88,
+          "clump_pull": 0.38
+        }
+      },
+      "hairline_b": {
+        "kind": "hairline",
+        "aspect": 1.9,
+        "cell_h": 640,
+        "rect": [
+          570,
+          656,
+          1216,
+          640
+        ],
+        "seed": 1002,
+        "params": {
+          "n_main": 620,
+          "n_baby": 200,
+          "n_edge": 115,
+          "thickness": 0.0023,
+          "n_clumps": 9,
+          "root_top": 0.4,
+          "tip_min": 0.89,
+          "clump_pull": 0.36
+        }
+      }
+    }
+  },
+  "materials": {
+    "pigment": [
+      0.98,
+      1.25,
+      1.55
+    ],
+    "alpha_threshold": 0.38,
+    "hairline_alpha_threshold": 0.16,
+    "normal_strength": 0.8,
+    "rough_min": 0.32,
+    "rough_max": 0.1,
+    "coat": 0.1,
+    "coat_roughness": 0.15,
+    "spec_level": 0.6,
+    "anisotropy": 0.85
+  },
+  "curl_lock": {
+    "main": {
+      "guides": [
+        [
+          0.245,
+          -1.4,
+          0.885
+        ],
+        [
+          0.285,
+          -1.445,
+          0.8
+        ],
+        [
+          0.305,
+          -1.465,
+          0.69
+        ],
+        [
+          0.3,
+          -1.47,
+          0.57
+        ],
+        [
+          0.28,
+          -1.465,
+          0.46
+        ],
+        [
+          0.225,
+          -1.44,
+          0.37
+        ],
+        [
+          0.195,
+          -1.415,
+          0.295
+        ]
+      ],
+      "normal_hint": [
+        0.55,
+        -0.83,
+        0.0
+      ],
+      "rows": 26,
+      "cols": 5,
+      "profile": "arc",
+      "half_width": 0.042,
+      "width_profile": [
+        [
+          0.0,
+          0.5
+        ],
+        [
+          0.08,
+          0.82
+        ],
+        [
+          0.22,
+          1.0
+        ],
+        [
+          0.55,
+          0.98
+        ],
+        [
+          0.78,
+          0.8
+        ],
+        [
+          0.92,
+          0.52
+        ],
+        [
+          1.0,
+          0.2
+        ]
+      ],
+      "depth": 0.6,
+      "cell": "curl_a",
+      "v_crop": [
+        0.02,
+        0.985
+      ],
+      "flip_u": false
+    },
+    "secondary": {
+      "guides": [
+        [
+          0.265,
+          -1.37,
+          0.86
+        ],
+        [
+          0.305,
+          -1.4,
+          0.76
+        ],
+        [
+          0.33,
+          -1.425,
+          0.64
+        ],
+        [
+          0.325,
+          -1.43,
+          0.51
+        ],
+        [
+          0.29,
+          -1.42,
+          0.4
+        ],
+        [
+          0.265,
+          -1.4,
+          0.315
+        ]
+      ],
+      "normal_hint": [
+        0.72,
+        -0.69,
+        0.0
+      ],
+      "rows": 20,
+      "cols": 5,
+      "profile": "arc",
+      "half_width": 0.03,
+      "width_profile": [
+        [
+          0.0,
+          0.52
+        ],
+        [
+          0.1,
+          0.84
+        ],
+        [
+          0.25,
+          1.0
+        ],
+        [
+          0.58,
+          0.96
+        ],
+        [
+          0.8,
+          0.72
+        ],
+        [
+          1.0,
+          0.22
+        ]
+      ],
+      "depth": 0.58,
+      "cell": "curl_b",
+      "v_crop": [
+        0.02,
+        0.985
+      ],
+      "flip_u": false
+    },
+    "wisp": {
+      "guides": [
+        [
+          0.235,
+          -1.455,
+          0.88
+        ],
+        [
+          0.27,
+          -1.485,
+          0.79
+        ],
+        [
+          0.285,
+          -1.495,
+          0.69
+        ],
+        [
+          0.272,
+          -1.49,
+          0.6
+        ]
+      ],
+      "normal_hint": [
+        0.45,
+        -0.89,
+        0.0
+      ],
+      "rows": 12,
+      "cols": 3,
+      "profile": "arc",
+      "half_width": 0.013,
+      "width_profile": [
+        [
+          0.0,
+          0.7
+        ],
+        [
+          0.25,
+          1.0
+        ],
+        [
+          0.7,
+          0.8
+        ],
+        [
+          1.0,
+          0.15
+        ]
+      ],
+      "depth": 0.35,
+      "cell": "curl_b",
+      "v_crop": [
+        0.04,
+        0.98
+      ],
+      "flip_u": true
+    }
+  },
+  "hairline": {
+    "crown_target": [
+      0.0,
+      -1.22,
+      1.06
+    ],
+    "root_extend": 0.07,
+    "u_crop": [
+      0.015,
+      0.985
+    ],
+    "v_crop": [
+      0.0,
+      0.985
+    ],
+    "cards": [
+      {
+        "name": "L",
+        "d": [
+          -0.255,
+          -0.055
+        ],
+        "depth": 0.112,
+        "rows": 10,
+        "cols": 5,
+        "cell": "hairline_a",
+        "base_lift": 0.002,
+        "lift_end": 0.0045,
+        "ridge": 0.0012,
+        "flip_u": false
+      },
+      {
+        "name": "M",
+        "d": [
+          -0.115,
+          0.105
+        ],
+        "depth": 0.126,
+        "rows": 11,
+        "cols": 5,
+        "cell": "hairline_b",
+        "base_lift": 0.003,
+        "lift_end": 0.0055,
+        "ridge": 0.0014,
+        "flip_u": true
+      },
+      {
+        "name": "R",
+        "d": [
+          0.05,
+          0.245
+        ],
+        "depth": 0.112,
+        "rows": 10,
+        "cols": 5,
+        "cell": "hairline_a",
+        "base_lift": 0.0022,
+        "lift_end": 0.0048,
+        "ridge": 0.0012,
+        "flip_u": true
+      }
+    ]
+  },
+  "braid": {
+    "axis_xy": [
+      [
+        -0.235,
+        -1.385
+      ],
+      [
+        -0.16,
+        -1.3
+      ],
+      [
+        -0.05,
+        -1.235
+      ],
+      [
+        0.06,
+        -1.18
+      ],
+      [
+        0.15,
+        -1.14
+      ]
+    ],
+    "axis_lift": 0.021,
+    "helix_radius": 0.021,
+    "bundle_radius": 0.0138,
+    "twists": 2.1,
+    "phase0": 0.4,
+    "bundle_halfwidth": 1.48,
+    "bundle_depth": 0.95,
+    "rows": 46,
+    "cols": 5,
+    "profile": "arc",
+    "cell": "bundle_a",
+    "v_crop": [
+      0.03,
+      0.975
+    ],
+    "u_crop": [
+      0.03,
+      0.97
+    ],
+    "end_taper": 0.12,
+    "end_width_floor": 0.5,
+    "flip_us": [
+      false,
+      true,
+      false
+    ]
+  }
+}

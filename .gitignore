@@ -4,7 +4,9 @@
 # Local showcase scene (depends on library/ and local absolute paths)
 /studio/salon_showcase.blend
 
-# Third-party visual references kept for local comparison only
+# Local visual references (never publish: third-party screenshots)
+/ref/
+/review/
 /docs/referencias/
 
 # Blender backups
